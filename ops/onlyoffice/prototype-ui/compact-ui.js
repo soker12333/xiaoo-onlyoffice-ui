@@ -617,7 +617,6 @@ function install(controller, main, style) {
   closePropertySheet?.();
   const panel = document.getElementById(entry.panelId);
   if (!panel) return;
-  entry.panel.ChangeSettings(kind === 'MailMerge' || kind === 'Signature' ? undefined : entry.props);
   const marker = document.createComment('native settings location');
   const dialog = document.createElement('dialog');
   dialog.className = 'xiaoo-object-settings';
@@ -633,12 +632,19 @@ function install(controller, main, style) {
   content.append(panel);
   dialog.append(header,content);
   document.body.append(dialog);
+  let wrapPicker, wrapValue;
+  const updateWrap = () => {
+   const selected = wrapPicker?.getSelectedRec();
+   if (wrapValue) wrapValue.textContent = selected?.get('tip') || '';
+  };
   let disposed = false;
   const teardown = () => {
    if (disposed) return;
    disposed = true;
    document.removeEventListener('keydown',escape);
    api.asc_unregisterCallback?.('asc_onFocusObject',selectionChanged);
+   wrapPicker?.off('item:select', updateWrap);
+   wrapValue?.remove();
    marker.replaceWith(panel);
    dialog.remove();
    if (closePropertySheet === closeSheet) closePropertySheet = undefined;
@@ -653,14 +659,40 @@ function install(controller, main, style) {
   const selectionChanged = () => {
    const current = entryFor(kind);
    if (!current) closeSheet();
-   else if (current.props && kind !== 'MailMerge' && kind !== 'Signature') current.panel.ChangeSettings(current.props);
+   else if (current.props && kind !== 'MailMerge' && kind !== 'Signature') {
+    current.panel.ChangeSettings(current.props);
+    updateWrap();
+   }
   };
   document.addEventListener('keydown',escape);
   api.asc_registerCallback('asc_onFocusObject',selectionChanged);
   dialog.addEventListener('close',teardown,{once:true});
   closePropertySheet = closeSheet;
   dialog.show();
-  closeButton.focus();
+  // The native gallery computes its visible items from its width and height.
+  // Initialize and refill it only after the panel has a measurable host.
+  try {
+   entry.panel.ChangeSettings(kind === 'MailMerge' || kind === 'Signature' ? undefined : entry.props);
+   for (const control of Object.values(entry.panel)) {
+    if (!(control instanceof Common.UI.ComboDataView) || !control.isVisible()) continue;
+    control.checkSize();
+    const selected = control.menuPicker.getSelectedRec();
+    if (selected) control.fillComboView(selected, true, true);
+   }
+   if (kind === 'Image') {
+    wrapPicker = entry.panel.cmbWrapType.menuPicker;
+    wrapValue = document.createElement('output');
+    wrapValue.className = 'xiaoo-wrap-value';
+    const wrap = panel.querySelector('#image-combo-wrap');
+    wrap.closest('tr').previousElementSibling.querySelector('label').after(wrapValue);
+    wrapPicker.on('item:select', updateWrap);
+    updateWrap();
+   }
+   closeButton.focus();
+  } catch (error) {
+   closeSheet();
+   throw error;
+  }
  }
  function appendObjectProperties(tab) {
   const kinds = tab === 'review' ? ['MailMerge','Signature','SendForSigning','FillingStatus'] : ['Paragraph','Table','Image','Shape','TextArt','Form'];

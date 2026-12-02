@@ -237,8 +237,11 @@ body.xiaoo-compact-editor #viewport-hbox-layout > #right-menu {display:none!impo
 body.xiaoo-compact-editor #slot-chk-rightmenu {display:none!important}
 .xiaoo-editor-toolbar .btn-slot,.xiaoo-editor-toolbar .xiaoo-editor-group {box-sizing:border-box}
 .xiaoo-native-shelf>.xiaoo-icon-only>span:not(.xiaoo-editor-icon) {display:inline}
-.xiaoo-object-settings {position:fixed;inset:8% auto auto 50%;transform:translateX(-50%);z-index:1100;width:min(360px,96vw);max-height:82vh;overflow:auto;padding:0 12px 12px;background:white;color:#444;border:1px solid #ddd;border-radius:8px;box-shadow:0 5px 18px #0002}
-.xiaoo-object-settings>header {display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui;height:44px;border-bottom:1px solid #eee}
+.xiaoo-object-settings {position:fixed;inset:8% 0 auto;margin:0 auto;z-index:1100;width:min(360px,96vw);max-height:82vh;padding:0 12px 12px;background:white;color:#444;border:1px solid #ddd;border-radius:8px;box-shadow:0 5px 18px #0002}
+.xiaoo-object-settings[open] {display:flex;flex-direction:column}
+.xiaoo-object-settings>.content-box {overflow:auto;min-height:0}
+.xiaoo-object-settings .xiaoo-wrap-value {display:inline;margin-inline-start:8px;color:#555;font-size:12px}
+.xiaoo-object-settings>header {flex:none;display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui;height:44px;border-bottom:1px solid #eee}
 .xiaoo-object-settings>header button {background:none;border:0;color:inherit}
 .xiaoo-object-settings .settings-panel {position:static!important;display:block!important;height:auto!important;width:100%!important}
 .xiaoo-editor-toolbar .btn-slot:has(>.combo-styles) {height:24px!important;align-self:center}
