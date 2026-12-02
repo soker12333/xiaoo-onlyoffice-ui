@@ -5,14 +5,14 @@
    2026-12-02.2 (real-editor findings): no band under the row, one-line 批注, visible pressed ring,
    style box shows the current style name, font / size boxes borderless like the prototype.
    2026-12-02.3: the size box reads a Chinese size name, or "10 磅" for sizes without one. */
-body.xiaoo-compact-editor{--toolbar-height-controls:52px!important;--toolbar-height-tabs:0px!important}
-.xiaoo-compact-editor #toolbar{height:auto!important;min-height:52px!important;overflow:visible!important}
+body.xiaoo-compact-editor{--toolbar-height-controls:32px!important;--toolbar-height-tabs:0px!important}
+.xiaoo-compact-editor #toolbar{height:auto!important;min-height:32px!important;overflow:visible!important}
 .xiaoo-compact-editor #toolbar>.toolbar[hidden]{display:none!important}
 .xiaoo-editor-legal-notice{max-width:36rem;margin:1.25rem auto 0;padding:0 1.25rem;text-align:center;line-height:1.5;overflow-wrap:anywhere}
 .xiaoo-editor-legal-notice h2{margin:0 0 .375rem;font-size:1rem;font-weight:600}
 .xiaoo-editor-legal-notice p{margin:0 0 .375rem}
 .xiaoo-editor-legal-notice a{display:inline-block;margin-inline:.375rem;text-decoration:underline}
-.xiaoo-editor-toolbar{height:52px;display:flex;flex-wrap:nowrap;align-items:center;gap:0;padding:0 12px;background:#fff;border-bottom:1px solid #E5E5E5;color:#3A4250;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow:visible}
+.xiaoo-editor-toolbar{height:32px;display:flex;flex-wrap:nowrap;align-items:center;gap:0;padding:0 12px;background:#fff;border-bottom:1px solid #E5E5E5;color:#3A4250;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow:visible}
 .xiaoo-editor-group{display:flex;align-items:center;gap:2px;flex:none;padding:0 7px;border-right:1px solid #E5E5E5;height:28px;margin:0}
 .xiaoo-editor-group:first-child{padding-left:0}.xiaoo-editor-group:last-child{border:0}.xiaoo-editor-end{margin-left:auto;border-right:0}
 .xiaoo-editor-action{border:0;background:transparent;color:inherit;padding:0 8px;border-radius:5px;font:inherit;white-space:nowrap;height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -87,27 +87,6 @@ body.xiaoo-compact-editor{--toolbar-height-controls:52px!important;--toolbar-hei
 .xiaoo-native-shelf .btn-toolbar {margin:0;max-height:32px}
 .xiaoo-editor-menu[data-mode="tab"] .xiaoo-editor-menu-body {overflow:visible}
 .xiaoo-editor-menu-body > .xiaoo-editor-action:first-child {margin-bottom:6px}
-
-/* Style the native dimensions dialog while keeping its validation and action handler. */
-.xiaoo-compact-editor #window-insert-table {
-  width: min(360px, calc(100vw - 32px)) !important;
-  border-radius: 10px;
-}
-.xiaoo-compact-editor #window-insert-table .box {
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
-  gap:16px;
-}
-.xiaoo-compact-editor #window-insert-table .input-row {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:6px;
-  margin:0 !important;
-  width:auto;
-}
-.xiaoo-compact-editor #window-insert-table .input-row label {width:auto !important}
-.xiaoo-compact-editor #window-insert-table .input-row .float-right {float:none !important}
 
 .xiaoo-editor-dialog {width:min(420px, calc(100% - 24px)); max-height:calc(100% - 24px); border:1px solid #dfe3eb; border-radius:8px; padding:20px; background:#fff; color:#182336; font:14px system-ui,sans-serif}
 .xiaoo-editor-dialog::backdrop {background:#15223866}
@@ -211,3 +190,54 @@ body.xiaoo-compact-editor{--toolbar-height-controls:52px!important;--toolbar-hei
 .xiaoo-size-points{display:none}
 .xiaoo-editor-toolbar .combobox.xiaoo-size-in-points:not(.open):not(:focus-within)>.xiaoo-size-points{position:absolute;inset:0 20px 0 0;z-index:3;display:flex;align-items:center;padding:0 0 0 6px;font-size:13px;color:#3A4250;white-space:nowrap;overflow:hidden;pointer-events:none}
 .xiaoo-editor-toolbar .combobox.xiaoo-size-in-points:not(.open):not(:focus-within)>.form-control{color:transparent!important}
+
+/* Fine Line toolbar. Keep the native hit targets, split menus and color indicators. */
+.xiaoo-native-glyph {display:none}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .xiaoo-native-glyph {display:inline-flex;vertical-align:middle;pointer-events:none}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .xiaoo-native-glyph ~ .icon {display:none!important}
+.xiaoo-editor-toolbar {height:32px;padding-inline:6px;color:#404040;box-sizing:border-box;width:100%;max-width:100%;font-size:12px}
+.xiaoo-editor-toolbar .xiaoo-editor-group {gap:2px;padding-inline:4px;height:14px;border-color:#e5e5e5}
+.xiaoo-editor-toolbar .xiaoo-editor-icon,.xiaoo-native-shelf .xiaoo-native-glyph {width:16px;height:16px}
+.xiaoo-editor-toolbar .xiaoo-editor-action > .xiaoo-editor-icon:last-child:not(:first-child) {width:10px;height:10px;color:inherit;margin-inline-start:0}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(.btn-toolbar,.xiaoo-editor-action) {color:#404040}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(.btn-toolbar,.xiaoo-editor-action):hover:not(:disabled,.disabled) {color:#171717;background:#f8fafa!important}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(.btn-toolbar,.xiaoo-editor-action):is(.active,[aria-pressed=true],[aria-expanded=true]):not(:disabled,.disabled,.xiaoo-editor-collapse) {color:#1f1f1f!important;background:#e9edf3!important;box-shadow:none!important}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(.btn-toolbar,.xiaoo-editor-action):active:not(:disabled,.disabled) {color:#1f1f1f!important;background:#dce1e8!important}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(button:disabled,button.disabled,.disabled .btn-toolbar) {color:#bdbdbd!important;opacity:1!important}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) :is(.btn-color-value-line,.btn-color-value-box) {position:absolute;width:16px;height:2px;left:50%;top:auto;bottom:2px;transform:translateX(-50%);margin:0;border-radius:1px;pointer-events:none}
+.xiaoo-editor-toolbar :is(.combo-styles .button,.combobox>.btn) {width:18px!important;min-width:18px!important}
+.xiaoo-editor-toolbar .xiaoo-style-name {inset-inline-end:18px}
+.xiaoo-editor-toolbar .caret {border:0!important;width:10px!important;height:10px!important;background:currentColor!important;clip-path:polygon(20% 35%,80% 35%,50% 65%)}
+.xiaoo-editor-toolbar .caret::before,.xiaoo-editor-toolbar .caret::after {display:none!important}
+
+.xiaoo-editor-toolbar :is(.btn-toolbar,.xiaoo-editor-action),.xiaoo-editor-toolbar .xiaoo-editor-group > .xiaoo-editor-action.xiaoo-icon-only {border-radius:5px;height:26px!important;min-width:24px;padding-inline:3px;gap:3px}
+.xiaoo-editor-toolbar .btn-group>.dropdown-toggle:not(:first-child) {min-width:10px;width:10px;padding:0}
+.xiaoo-editor-toolbar .combobox,.xiaoo-editor-toolbar .combobox>:is(.btn,.form-control) {height:24px!important;font-size:12px}
+.xiaoo-editor-toolbar :is(.xiaoo-style-name,.xiaoo-size-points) {font-size:12px!important}
+.xiaoo-editor-toolbar #slot-field-styles,.xiaoo-editor-toolbar .combo-styles {width:56px!important;min-width:56px!important;max-width:56px!important}
+.xiaoo-editor-toolbar #slot-field-fontname,.xiaoo-editor-toolbar .fonts {width:82px!important}
+.xiaoo-editor-toolbar .btn-slot:has(>.input-group:not(.fonts)){width:62px!important}
+.xiaoo-editor-fixed {margin-left:auto}
+
+/* Only the Page panel was sized for the quick release. */
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) {padding:4px 8px;overflow:auto}
+.xiaoo-editor-menu-body>[data-tab="layout"] {display:grid!important;grid-template-columns:1fr;gap:3px}
+.xiaoo-editor-menu-body>[data-tab="layout"]>.group,.xiaoo-editor-menu-body:has(>[data-tab="layout"])>.xiaoo-native-shelf {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:100%;align-items:center}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .btn-slot.x-huge {height:auto!important;min-width:0;width:100%}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .btn-group.x-huge {display:inline-flex;height:auto;max-width:100%;align-items:center}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .btn-toolbar {float:none;position:relative;display:inline-flex;align-items:center;flex-direction:row;gap:4px;min-height:26px;height:auto!important;padding:2px 4px}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .inner-box-icon {display:inline-flex;align-items:center;justify-content:center;height:24px!important;min-height:0;width:24px;position:static;margin:0}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .inner-box-caption {height:auto!important;min-height:0;width:auto;position:static;margin:0;white-space:normal}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .caption {font-size:12px;line-height:16px}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .caption br {display:none}
+.xiaoo-editor-menu-body:has(>[data-tab="layout"]) .separator {margin:2px 0}
+.xiaoo-editor-menu-body>[data-tab="layout"] .elset:has(.spinner) {display:grid!important;grid-template-columns:auto 72px;margin:0!important}
+.xiaoo-editor-menu-body>[data-tab="layout"] .spinner,.xiaoo-editor-menu-body>[data-tab="layout"] .spinner>* {width:72px!important}
+body.xiaoo-compact-editor #viewport-hbox-layout > #right-menu {display:none!important;width:0!important;min-width:0!important}
+body.xiaoo-compact-editor #slot-chk-rightmenu {display:none!important}
+.xiaoo-editor-toolbar .btn-slot,.xiaoo-editor-toolbar .xiaoo-editor-group {box-sizing:border-box}
+.xiaoo-native-shelf>.xiaoo-icon-only>span:not(.xiaoo-editor-icon) {display:inline}
+.xiaoo-object-settings {position:fixed;inset:8% auto auto 50%;transform:translateX(-50%);z-index:1100;width:min(360px,96vw);max-height:82vh;overflow:auto;padding:0 12px 12px;background:white;color:#444;border:1px solid #ddd;border-radius:8px;box-shadow:0 5px 18px #0002}
+.xiaoo-object-settings>header {display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui;height:44px;border-bottom:1px solid #eee}
+.xiaoo-object-settings>header button {background:none;border:0;color:inherit}
+.xiaoo-object-settings .settings-panel {position:static!important;display:block!important;height:auto!important;width:100%!important}

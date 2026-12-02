@@ -1,5 +1,6 @@
 // Reuse approved prototype markup and the native editor property/history pipeline.
 (()=>{const labCommand=(name,value)=>window.XiaooNativeAdapter.command(name,value);let assets;const host=document.createElement('div');document.body.append(host);const shadow=host.attachShadow({mode:'open'});
+const displayNumber = value => String(Number(value.toFixed(2)));
 const namedSizes={'初号':42,'小初':36,'一号':26,'小一':24,'二号':22,'小二':18,'三号':16,'小三':15,'四号':14,'小四':12,'五号':10.5,'小五':9};
 const mm={'磅':25.4/72,'厘米':10,'毫米':1,'英寸':25.4,'行':12*25.4/72};
 const toMM=(value,unit)=>unit==='磅'?Number(value)*25.4/72:Number(value)*mm[unit];
@@ -30,7 +31,7 @@ window.XiaooOpenProperties=async kind=>{
   n.disabled=false;let value=fieldValue(n.id);
   if(measures.includes(n.id)){const unit=q(n.id+'-unit');const lines=original[map[n.id]+'Lines'];unit.value=['p-before','p-after'].includes(n.id)?(lines!=null?'行':'磅'):'厘米';if(unit.value==='行')value=lines;else if(value!=null)value/=mm[unit.value];}
   if(n.type==='checkbox'){n.checked=value===true;n.indeterminate=value==null;}
-  else{if(n.tagName==='SELECT'&&value!=null&&![...n.options].some(o=>o.value===String(value)))n.add(new Option(String(value),String(value)));n.value=value==null?'':String(value);if(value==null)n.placeholder='混合';}
+  else{if(n.tagName==='SELECT'&&value!=null&&![...n.options].some(o=>o.value===String(value)))n.add(new Option(String(value),String(value)));n.value=value==null?'':typeof value==='number'?displayNumber(value):String(value);if(value==null)n.placeholder='混合';}
   n.addEventListener('input',()=>dirty.add(n.id));n.addEventListener('change',()=>dirty.add(n.id));
  }
  if(font){
@@ -41,14 +42,14 @@ window.XiaooOpenProperties=async kind=>{
   for(const [a,b] of [['wps-Font-strike','wps-Font-doubleStrike'],['wps-Font-smallCaps','wps-Font-allCaps']])for(const [id,other] of [[a,b],[b,a]])q(id).addEventListener('change',()=>{if(q(id).checked){q(other).checked=false;q(other).indeterminate=false;dirty.add(other);}});
  }
  const setMeasureBounds=id=>{const n=q(id),factor=mm[q(id+'-unit').value];n.min=['p-left','p-right'].includes(id)?-200/factor:0;n.max=q(id+'-unit').value==='行'?100:200/factor;n.step='any';};
- for(const id of measures){const unit=q(id+'-unit');unit.disabled=false;for(const option of unit.options){option.disabled=!mm[option.value]||(option.value==='行'&&!original.lineUnits);if(option.disabled)option.title='待原生单位语义验证后开放';}let previous=unit.value;setMeasureBounds(id);unit.onchange=()=>{const n=q(id);if(n.value!=='')n.value=String(Number(n.value)*mm[previous]/mm[unit.value]);if(previous==='行'||unit.value==='行')dirty.add(id);previous=unit.value;setMeasureBounds(id);};}
+ for(const id of measures){const unit=q(id+'-unit');unit.disabled=false;for(const option of unit.options){option.disabled=!mm[option.value]||(option.value==='行'&&!original.lineUnits);if(option.disabled)option.title='待原生单位语义验证后开放';}let previous=unit.value;setMeasureBounds(id);unit.onchange=()=>{const n=q(id);if(n.value!=='')n.value=displayNumber(Number(n.value)*mm[previous]/mm[unit.value]);if(previous==='行'||unit.value==='行')dirty.add(id);previous=unit.value;setMeasureBounds(id);};}
  const syncIndent=()=>{if(font)return;const disabled=!q('p-kind').value||q('p-kind').value==='无';q('p-indent').disabled=disabled;q('p-indent-unit').disabled=disabled;};
  const syncLine=(changed=false)=>{if(font)return;const mode=q('p-mode').value,n=q('p-value'),fixed={'单倍行距':1,'1.5 倍行距':1.5,'双倍行距':2}[mode];n.disabled=!!fixed||!mode;n.min=['固定值','最小值'].includes(mode)?.1:.5;n.max=['固定值','最小值'].includes(mode)?200/mm['磅']:100;n.step='any';n.setAttribute('aria-label',['固定值','最小值'].includes(mode)?'行距设置值（磅）':'行距设置值（倍）');if(fixed)n.value=fixed;else if(changed)n.value=['固定值','最小值'].includes(mode)?'12':'1';const label=n.closest('label');if(label?.firstChild?.nodeType===3)label.firstChild.textContent=['固定值','最小值'].includes(mode)?'设置值（磅）':'设置值（倍）';};
- if(!font){syncIndent();syncLine();q('p-kind').addEventListener('change',()=>{syncIndent();if(q('p-kind').value!=='无'&&Number(q('p-indent').value)===0)q('p-indent').value=String(12.7/mm[q('p-indent-unit').value]);});q('p-mode').addEventListener('change',()=>{syncLine(true);dirty.add('p-value');});}
+ if(!font){syncIndent();syncLine();q('p-kind').addEventListener('change',()=>{syncIndent();if(q('p-kind').value!=='无'&&Number(q('p-indent').value)===0)q('p-indent').value=displayNumber(12.7/mm[q('p-indent-unit').value]);});q('p-mode').addEventListener('change',()=>{syncLine(true);dirty.add('p-value');});}
  shadow.querySelectorAll('.property-tabs button').forEach(b=>b.onclick=()=>{shadow.querySelectorAll('.property-tabs button').forEach(t=>{const active=t===b;t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;const pane=q(t.getAttribute('aria-controls'));if(pane)pane.hidden=!active});q('dialog-body').scrollTop=0});
  shadow.querySelectorAll('[data-action="dialog-close"]').forEach(b=>b.onclick=()=>d.close());shadow.querySelectorAll('button:not([role=tab]):not([data-action="dialog-close"]):not([type=submit])').forEach(b=>{b.disabled=true;b.title='此设置尚未接通'});
  const preview=q('f-preview');if(preview)preview.closest('.property-preview').hidden=true;
- const note=document.createElement('p');note.className='native-note';note.textContent='仅应用修改过的字段。灰色项尚未接通。';q('dialog-body').prepend(note);
+ const note=document.createElement('p');note.className='native-note';note.setAttribute('role','status');note.hidden=true;q('dialog-body').prepend(note);
  q('dialog-form').onsubmit=async e=>{e.preventDefault();const payload={kind:font?'font':'paragraph'};
   for(const id of dirty){const key=map[id],n=q(id),v=n.value;if(['first','kind','mode','line'].includes(key))continue;if(n.type==='checkbox'){payload[key]=n.checked;continue;}if(v==='')continue;
    if(key==='weight'){payload.bold=v.includes('加粗');payload.italic=v.includes('倾斜');}else if(key==='underline')payload.underline=v==='单线';else if(key==='script')payload.script={'正常':'normal','上标':'superscript','下标':'subscript'}[v];else if(key==='align')payload.align={'右对齐':0,'左对齐':1,'居中':2,'两端对齐':3}[v];else if(['before','after'].includes(key)&&q(id+'-unit').value==='行')payload[key+'Lines']=Number(v);else payload[key]=key==='font'?v:measures.includes(id)?toMM(v,q(id+'-unit').value):Number(v);
@@ -57,7 +58,14 @@ window.XiaooOpenProperties=async kind=>{
    if(payload.left!==undefined||payload.first!==undefined){const first=payload.first??original.first,left=payload.left??beforeLeft;if(first!=null&&left!=null)payload.left=left-Math.min(first,0);}
    if(dirty.has('p-mode')||dirty.has('p-value')){const mode=q('p-mode').value;if(mode&&q('p-value').value!==''){payload.rule=mode==='最小值'?0:mode==='固定值'?2:1;payload.line=payload.rule===1?Number(q('p-value').value):toMM(q('p-value').value,'磅');}}
   }
-  try{if(Object.keys(payload).length>1)await labCommand('applyProperties',payload);d.close();}catch(err){note.textContent=err.message;}
- };d.showModal();shadow.querySelector('input:not(:disabled),select:not(:disabled)')?.focus();
+  try{if(Object.keys(payload).length>1)await labCommand('applyProperties',payload);d.close();}catch(err){note.hidden=false;note.textContent=err.message;}
+ };
+ for(const n of shadow.querySelectorAll('[data-native-unsupported]'))n.closest('label')?.remove();
+ for(const b of shadow.querySelectorAll('button:disabled'))b.remove();
+ for(const tab of shadow.querySelectorAll('[role=tab]')){
+  const pane=q(tab.getAttribute('aria-controls'));
+  if(pane&&!pane.querySelector('input,select,textarea')){tab.remove();pane.remove()}
+ }
+ d.showModal();shadow.querySelector('input:not(:disabled),select:not(:disabled)')?.focus();
 };
 })();

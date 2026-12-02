@@ -304,11 +304,44 @@ const iconPaths = {
  download: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
 };
 
+// XiaoO Fine Line 20-unit masters. Geometry from prototype-snapshot/fine-line.
+const fineLine = {
+ undo: '<path d="M7 3.5 2.5 8 7 12.5 M3 8h9a5 5 0 0 1 0 10"/>',
+ redo: '<path d="m13 3.5 4.5 4.5-4.5 4.5 M17 8H8a5 5 0 0 0 0 10"/>',
+ brush: '<path d="M7 8 13.5 2l3 3L10 11 M7 8l3 3-.5 3.5C9 18 5 18 2.5 16c3-.5 1-3 3-4L7 8Z"/>',
+ eraser: '<path d="m12 2.5 5.5 5.5-9 9H5l-3-3 10-11.5Z M7 8l5.5 5.5M8.5 17H18"/>',
+ insert: '<path d="M10 3v14M3 10h14"/>',
+ settings: '<path d="m8 2.5-.5 1.8-1.5.9-1.8-.5-1.7 3L4 9.1v1.8l-1.5 1.4 1.7 3 1.8-.5 1.5.9.5 1.8h4l.5-1.8 1.5-.9 1.8.5 1.7-3-1.5-1.4V9.1l1.5-1.4-1.7-3-1.8.5-1.5-.9-.5-1.8H8Z"/><circle cx="10" cy="10" r="2.6"/>',
+ bold: '<path d="M5.5 3h5a3.5 3.5 0 0 1 0 7h-5V3Z M5.5 10h6a3.5 3.5 0 0 1 0 7h-6v-7Z"/>',
+ italic: '<path d="M9 3h6M5 17h6M12 3 8 17"/>',
+ underline: '<path d="M5 3v7a5 5 0 0 0 10 0V3 M4 18h12"/>',
+ highlight: '<path d="m10 3 7 7-5 5-7-7 5-5Z M5 8l-2 6 3 3 6-2 M3 17l-1 1h7 M11.5 4.5l-5 5"/>',
+ color: '<path d="m5 13 5-10 5 10M7 10h6 M3.5 17h13"/>',
+ bullets: '<circle cx="3.5" cy="4" r="0.65"/><circle cx="3.5" cy="10" r="0.65"/><circle cx="3.5" cy="16" r="0.65"/><path d="M8 4h9M8 10h9M8 16h9"/>',
+ numbering: '<path d="M2.5 3H4v5M2.5 8h3 M2.5 12.5c0-3 4-3 4 0 0 1-3 3-4 4.5h4 M10 4h7M10 10h7M10 16h7"/>',
+ align: '<path d="M3 4h14M3 8h9M3 12h14M3 16h9"/>',
+ lineSpacing: '<path d="M5 3v14m-2.5-11L5 3l2.5 3m-5 8L5 17l2.5-3 M11 4h6M11 10h6M11 16h6"/>',
+ more: '<circle cx="4" cy="10" r="0.65"/><circle cx="10" cy="10" r="0.65"/><circle cx="16" cy="10" r="0.65"/>',
+ comment: '<path d="M4 3.5h12A1.5 1.5 0 0 1 17.5 5v8a1.5 1.5 0 0 1-1.5 1.5h-5L7 18v-3.5H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5Z"/>',
+ review: '<path d="m4 12 10-10 4 4-10 10-5 1 1-5ZM12 4l4 4M11 17.5h6.5"/>',
+ search: '<circle cx="8.5" cy="8.5" r="5.75"/><path d="m12.75 12.75 4.5 4.5"/>',
+ up: '<g transform="rotate(180 10 10)"><path d="m5 8 5 5 5-5"/></g>',
+ menu: '<circle cx="10" cy="10" r="7.5"/><path d="M6.5 7.5h7m-7 2.5h7m-7 2.5h7"/>',
+ indent: '<path d="M3 3.5h14M10 8h7M10 12h7M3 16.5h14M3 7l3 3-3 3"/>',
+ outdent: '<path d="M3 3.5h14M10 8h7M10 12h7M3 16.5h14M6 7l-3 3 3 3"/>',
+ grow: '<path d="M2.5 16.5 7.5 4l5 12.5M4.5 12h6M13 6h5m-2.5-2.5v5"/>',
+ shrink: '<path d="M2.5 16.5 7.5 4l5 12.5M4.5 12h6M13 6h5"/>',
+ chevron: '<path fill="currentColor" stroke="none" d="m4 7 6 6 6-6z"/>',
+};
+
 function icon(name) {
  const wrapper = document.createElement('span');
  wrapper.className = 'xiaoo-editor-icon';
  wrapper.setAttribute('aria-hidden', 'true');
- wrapper.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + iconPaths[name] + '</svg>';
+ const fine = fineLine[name];
+ const grid = fine ? 20 : 24;
+ const stroke = fine ? 1.5 : 1.65;
+ wrapper.innerHTML = `<svg viewBox="0 0 ${grid} ${grid}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${fine || iconPaths[name]}</svg>`;
  return wrapper;
 }
 function button(label, action, glyph, arrow) {
@@ -361,6 +394,7 @@ function createMenuShell(root) {
   if (focus && trigger?.isConnected) trigger.focus({preventScroll: true});
  }
  function show(trigger, label, mode) {
+  if (!trigger.getClientRects().length) trigger = root.querySelector('[data-xiaoo-overflow]') || trigger;
   activeTrigger = trigger;
   trigger.setAttribute('aria-expanded', 'true');
   popover.setAttribute('aria-label', label);
@@ -434,6 +468,27 @@ function install(controller, main, style) {
  const shell = createMenuShell(root);
  const {popover, menuNav, menuBody, moveIntoPopup, close, show, popupButton} = shell;
  const records = [];
+ const nativeGlyphs = {
+  btnUndo: 'undo',
+  btnRedo: 'redo',
+  btnCopyStyle: 'brush',
+  btnClearStyle: 'eraser',
+  btnIncFontSize: 'grow',
+  btnDecFontSize: 'shrink',
+  btnBold: 'bold',
+  btnItalic: 'italic',
+  btnUnderline: 'underline',
+  btnHighlightColor: 'highlight',
+  btnFontColor: 'color',
+  btnMarkers: 'bullets',
+  btnNumbers: 'numbering',
+  btnDecLeftOffset: 'outdent',
+  btnIncLeftOffset: 'indent',
+  btnLineSpace: 'lineSpacing',
+  btnAddComment: 'comment',
+ };
+ const decorations = [];
+
  function elementOf(component) {
   return component?.cmpEl?.[0] || component?.el;
  }
@@ -463,6 +518,14 @@ function install(controller, main, style) {
   const marker = document.createComment('native toolbar position');
   const anchor = document.createComment('compact toolbar position');
   element.before(marker);
+  const face = element.matches('button') ? element : element.querySelector('button');
+  const original = face?.querySelector('.icon');
+  if (original && nativeGlyphs[name]) {
+   const glyph = icon(nativeGlyphs[name]);
+   glyph.classList.add('xiaoo-native-glyph');
+   original.before(glyph);
+   decorations.push(glyph);
+  }
   target.append(anchor, element);
   records.push({element, marker, target, name, anchor});
  }
@@ -494,12 +557,12 @@ function install(controller, main, style) {
  const styleButton = elementOf(toolbar.listStyles?.openButton)?.querySelector('button');
  const nativeStyleLabel = styleButton?.getAttribute('aria-label');
  fonts.append(iconOnly(button('字体设置', () => openProperties('font-settings'), 'settings')));
- moveButtons(['cmbFontSize'], fonts);
+ moveButtons(['cmbFontSize', 'btnIncFontSize', 'btnDecFontSize'], fonts);
  const format = group();
  moveButtons(['btnBold', 'btnItalic', 'btnUnderline', 'btnHighlightColor', 'btnFontColor'], format);
  format.append(iconOnly(popupButton('更多格式', 'more', trigger => showFormatShelf(trigger))));
  const paragraph = group();
- moveButtons(['btnDecLeftOffset', 'btnIncLeftOffset', 'btnMarkers', 'btnNumbers'], paragraph);
+ moveButtons(['btnMarkers', 'btnNumbers', 'btnDecLeftOffset', 'btnIncLeftOffset'], paragraph);
  paragraph.append(iconOnly(popupButton('对齐', 'align', trigger => showAlignShelf(trigger))));
  moveButtons(['btnLineSpace'], paragraph);
  paragraph.append(iconOnly(popupButton('更多段落设置', 'more', trigger => showParagraphShelf(trigger), {chevron: false})));
@@ -512,7 +575,7 @@ function install(controller, main, style) {
  review.append(popupButton('修订', 'review', trigger => showTab('review', trigger), {chevron: false}));
  const overflow = iconOnly(popupButton('更多工具', 'more', trigger => showOverflow(trigger)));
  overflow.hidden = true;
- review.append(overflow);
+ overflow.dataset.xiaooOverflow = 'true';
  const fixed = group('xiaoo-editor-fixed', 'xiaoo-editor-keep');
  // Prototype 查找: the native search bar (Ctrl+F). 替换: Ctrl+H, the bar's ⋮ button, 菜单 > 文件.
  fixed.append(iconOnly(button('查找', () => {
@@ -523,13 +586,93 @@ function install(controller, main, style) {
   close();
   if (!collapsed) reflow();
  });
- fixed.append(collapse.control);
+ fixed.append(collapse.control, overflow);
 
+ const secondary = [...root.querySelectorAll('.xiaoo-editor-action')].filter(control =>
+  !control.closest('.xiaoo-editor-keep'));
+ const parked = document.createDocumentFragment();
+ const secondaryRecords = secondary.map(element => {
+  const anchor = document.createComment('secondary tool');
+  element.before(anchor);
+  return {element, anchor};
+ });
  const api = main.api;
  const styleName = installStyleName();
  const fontSize = installFontSizeRule();
  const replace = installReplace(main);
  const holderController = DE.getController('DocumentHolder');
+ // Present the native settings views on request. The same component, selection locks and handlers
+ // serve both the context-menu entry and the compact menu. Restore the node when the sheet closes.
+ const propertyNames = {Paragraph:'段落属性',Table:'表格属性',Image:'图片大小与环绕',Shape:'形状设置',TextArt:'艺术字设置',MailMerge:'邮件合并设置',Form:'表单设置',Signature:'签名设置',SendForSigning:'发送签名',FillingStatus:'填写状态'};
+ const right = DE.getController('RightMenu');
+ let closePropertySheet;
+ function entryFor(kind) {
+  const entry = right?._settings?.[Common.Utils.documentSettingsType[kind]];
+  return entry?.panel && entry.btn && !entry.hidden && !entry.locked && !entry.btn.isDisabled() ? entry : null;
+ }
+ function openObjectProperties(kind) {
+  const entry = entryFor(kind);
+  if (!entry) return;
+  close();
+  closePropertySheet?.();
+  const panel = document.getElementById(entry.panelId);
+  if (!panel) return;
+  entry.panel.ChangeSettings(kind === 'MailMerge' || kind === 'Signature' ? undefined : entry.props);
+  const marker = document.createComment('native settings location');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'xiaoo-object-settings';
+  dialog.setAttribute('aria-label', propertyNames[kind]);
+  const header = document.createElement('header');
+  header.append(propertyNames[kind]);
+  const closeButton = button('关闭', () => dialog.close(), 'close');
+  closeButton.classList.add('xiaoo-icon-only');
+  header.append(closeButton);
+  const content = document.createElement('div');
+  content.className = 'content-box';
+  panel.before(marker);
+  content.append(panel);
+  dialog.append(header,content);
+  document.body.append(dialog);
+  let disposed = false;
+  const teardown = () => {
+   if (disposed) return;
+   disposed = true;
+   document.removeEventListener('keydown',escape);
+   api.asc_unregisterCallback?.('asc_onFocusObject',selectionChanged);
+   marker.replaceWith(panel);
+   dialog.remove();
+   if (closePropertySheet === closeSheet) closePropertySheet = undefined;
+  };
+  const closeSheet = () => {
+   dialog.close();
+   teardown();
+  };
+  const escape = event => {
+   if (event.key === 'Escape' && !dialog.querySelector('.open')) closeSheet();
+  };
+  const selectionChanged = () => {
+   const current = entryFor(kind);
+   if (!current) closeSheet();
+   else if (current.props && kind !== 'MailMerge' && kind !== 'Signature') current.panel.ChangeSettings(current.props);
+  };
+  document.addEventListener('keydown',escape);
+  api.asc_registerCallback('asc_onFocusObject',selectionChanged);
+  dialog.addEventListener('close',teardown,{once:true});
+  closePropertySheet = closeSheet;
+  dialog.show();
+  closeButton.focus();
+ }
+ function appendObjectProperties(tab) {
+  const kinds = tab === 'review' ? ['MailMerge','Signature','SendForSigning','FillingStatus'] : ['Paragraph','Table','Image','Shape','TextArt','Form'];
+  const shelf = document.createElement('div');
+  shelf.className = 'xiaoo-native-shelf';
+  for (const kind of kinds) {
+   if (!entryFor(kind)) continue;
+   shelf.append(button(propertyNames[kind], () => openObjectProperties(kind), 'settings'));
+  }
+  if (shelf.childElementCount) menuBody.append(shelf);
+ }
+
  const nativeShowPopup = holderController?.showPopupMenu;
  const linkTools = holderController && installLinkTools(api, holderController, button);
  let referenceTerms;
@@ -589,6 +732,8 @@ function install(controller, main, style) {
   // DocumentHolder creates these menus separately from the toolbar.
   const holder = this.documentHolder;
   if (nativeMenu && !contextItems.has(nativeMenu)) {
+   const kinds = nativeMenu === holder.pictureMenu ? ['Image','Shape','TextArt'] : nativeMenu === holder.tableMenu ? ['Table'] : [];
+   for (const kind of kinds) addContextItem(nativeMenu,{caption:propertyNames[kind],iconCls:'menu__icon btn-settings'},()=>!!entryFor(kind),()=>openObjectProperties(kind));
    if (nativeMenu === holder.textMenu || nativeMenu === holder.tableMenu) {
     addContextItem(nativeMenu, {caption: '字体设置', iconCls: 'menu__icon btn-fontcolor'},
      () => !toolbar.cmbFontSize.isDisabled() && typeof window.XiaooOpenProperties === 'function',
@@ -680,6 +825,7 @@ function install(controller, main, style) {
   layout?.restore();
   styleName?.restore();
   fontSize?.restore();
+  closePropertySheet?.();
   replace?.restore();
   if (commentButton && !nativeCommentTitle) commentButton.removeAttribute('title');
   cropDialog?.close();
@@ -692,6 +838,7 @@ function install(controller, main, style) {
    for (const remove of cleanups.reverse()) remove();
   }
   contextItems.clear();
+  for (const glyph of decorations) glyph.remove();
   if (nativeStyleLabel == null) styleButton?.removeAttribute('aria-label');
   else styleButton?.setAttribute('aria-label', nativeStyleLabel);
   for (const {marker, element} of [...records].reverse()) marker.replaceWith(element);
@@ -767,6 +914,7 @@ function install(controller, main, style) {
    if (pageTools.childElementCount) menuBody.append(pageTools);
   }
   if (tab === 'review') addAcceptAllShortcut();
+  if (tab === 'home' || tab === 'review') appendObjectProperties(tab);
   if (['view', 'layout', 'home', 'review'].includes(tab)) appendNativeShortcuts(tab);
  }
  function canCompare() {
@@ -894,7 +1042,7 @@ function install(controller, main, style) {
   close();
   const shelf = document.createElement('div');
   shelf.className = 'xiaoo-native-shelf';
-  for (const name of ['btnStrikeout', 'btnSuperscript', 'btnSubscript', 'btnChangeCase', 'btnIncFontSize', 'btnDecFontSize']) {
+  for (const name of ['btnStrikeout', 'btnSuperscript', 'btnSubscript', 'btnChangeCase']) {
    moveIntoPopup(hostOf(toolbar[name]), shelf);
   }
   shelf.append(button('字体设置', () => openProperties('font-settings'), 'settings'));
@@ -929,6 +1077,9 @@ function install(controller, main, style) {
   for (const {element, marker} of records) {
    if (element.parentNode === marker.parentNode) moveIntoPopup(element, shelf);
   }
+  for (const {element} of secondaryRecords) {
+   if (element.parentNode === parked) moveIntoPopup(element, shelf);
+  }
   menuBody.append(shelf);
   show(trigger, '更多工具', 'shelf');
  }
@@ -949,6 +1100,7 @@ function install(controller, main, style) {
  }
  // Narrow windows move native controls into "更多工具", least used first.
  const priority = [
+  'btnIncFontSize', 'btnDecFontSize',
   'btnCopyStyle', 'btnClearStyle', 'btnDecLeftOffset', 'btnIncLeftOffset', 'btnLineSpace',
   'btnHighlightColor', 'btnFontColor', 'btnMarkers', 'btnNumbers', 'listStyles',
   'btnUnderline', 'btnItalic', 'btnBold', 'btnUndo', 'btnRedo', 'cmbFontName', 'cmbFontSize', 'btnAddComment',
@@ -957,19 +1109,27 @@ function install(controller, main, style) {
  function reflow() {
   if (!root.isConnected) return;
   close();
-  for (const {anchor, element} of records) anchor.after(element);
+  for (const {anchor, element} of [...records, ...secondaryRecords]) anchor.after(element);
   for (const group of root.children) group.hidden = false;
   if (collapse.collapsed()) {
    overflow.hidden = true;
    return;
   }
+  overflow.hidden = true;
   overflow.hidden = root.scrollWidth <= root.clientWidth + 1;
   if (overflow.hidden) return;
+  // Consolidate both ellipsis triggers first. Their complete shelves remain reachable via the rightmost menu.
+  for (const {element} of secondaryRecords.filter(({element}) => element.title.startsWith('更多'))) parked.append(element);
   for (const {element, marker, target} of ordered) {
    if (root.scrollWidth <= root.clientWidth + 1) break;
    marker.after(element);
    if (!target.children.length) target.hidden = true;
   }
+  for (const {element} of secondaryRecords) {
+   if (root.scrollWidth <= root.clientWidth + 1) break;
+   parked.append(element);
+  }
+  for (const section of root.children) if (!section.childElementCount) section.hidden = true;
  }
  const observer = new ResizeObserver(reflow);
  window.XiaooCompactUI = {version: 1, mode: 'edit', restore};
@@ -982,6 +1142,7 @@ function install(controller, main, style) {
  style.addEventListener('load', () => {
   reflow();
   layout.relayout();
+  Common.NotificationCenter.trigger('layout:changed', 'rightmenu');
  }, {once:true});
  requestAnimationFrame(reflow);
  observer.observe(root);
@@ -1054,11 +1215,11 @@ function installViewer(main, style) {
  group('xiaoo-editor-optional').append(inert('撤销', 'undo'), inert('重做', 'redo'), inert('格式刷', 'brush'), inert('清除格式', 'eraser'));
  group('xiaoo-editor-optional').append(inert('插入', 'insert', {caption: true, chevron: true}));
  group('xiaoo-editor-optional').append(inert('样式', null, {field: true, chevron: true}), inert('字体', null, {field: true, chevron: true}),
-  inert('字体设置', 'settings'), inert('字号', null, {field: true, chevron: true}));
+  inert('字体设置', 'settings'), inert('字号', null, {field: true, chevron: true}), inert('增大字号', 'grow'), inert('减小字号', 'shrink'));
  group('xiaoo-editor-optional').append(inert('加粗', 'bold'), inert('倾斜', 'italic'), inert('下划线', 'underline'),
   inert('文字高亮', 'highlight', {chevron: true}), inert('字体颜色', 'color', {chevron: true}), inert('更多格式', 'more', {chevron: true}));
- group('xiaoo-editor-optional').append(inert('减少缩进', 'outdent'), inert('增加缩进', 'indent'), inert('项目符号', 'bullets', {chevron: true}),
-  inert('编号', 'numbering', {chevron: true}), inert('对齐', 'align', {chevron: true}), inert('行距', 'lineSpacing', {chevron: true}),
+ group('xiaoo-editor-optional').append(inert('项目符号', 'bullets', {chevron: true}), inert('编号', 'numbering', {chevron: true}),
+  inert('减少缩进', 'outdent'), inert('增加缩进', 'indent'), inert('对齐', 'align', {chevron: true}), inert('行距', 'lineSpacing', {chevron: true}),
   inert('更多段落设置', 'more'));
  group('xiaoo-editor-end', 'xiaoo-editor-optional').append(inert('批注', 'comment'), inert('修订', 'review', {caption: true}));
  const fixed = group('xiaoo-editor-fixed', 'xiaoo-editor-keep');
@@ -1140,6 +1301,7 @@ function installViewer(main, style) {
  style.addEventListener('load', () => {
   reflow();
   layout.relayout();
+  Common.NotificationCenter.trigger('layout:changed', 'rightmenu');
  }, {once: true});
  requestAnimationFrame(reflow);
  observer.observe(root);

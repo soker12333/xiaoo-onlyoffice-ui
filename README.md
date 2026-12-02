@@ -1,4 +1,19 @@
-# XiaoO ONLYOFFICE UI · 2026-12-02.4
+# XiaoO ONLYOFFICE UI · 2026-12-03.1
+
+这是第 26 批的本地对应源码候选。源码标签为 `2026-12-03.1`，网页和镜像协商版本仍为 `2026-12-02.4`。与前一标签相比，改动集中在 Word 精简工具栏与其原生按钮图标、页面菜单布局、表格大小弹窗的 CSS 作用域、字体/段落弹窗的数值显示与占位按钮、简体中文缩放词条，以及对象属性在菜单中的入口。宿主语言与拼写默认值沿用网页配置。打开既有文档时保留原文档语言。
+
+**构建新版最终层**。固定直接父镜像为上一版本的本地镜像 ID `sha256:ed3d8ccd24b76b1a2471b0a961310e4f95437ba6c7ed221363b5eb326f14849c`，构建只读取该层的已核对简体中文语言包。以下命令在对应源码检出执行，输出目录必须是新目录。构建上下文含 4 个改动资源、逐份 gzip、更新的 manifest 和独立缓存标记。源码归档 SHA-256 写入镜像 manifest，分发时使用同一份归档。
+
+```sh
+git archive --format=tar 2026-12-03.1 | gzip -n -9 > ../oo-2026-12-03.1.tar.gz
+python3 build/prepare-fast26.py ../parent-zh.json ../fast26-context ../oo-2026-12-03.1.tar.gz
+DOCKER_BUILDKIT=0 docker build --pull=false --network=none -t xiaoo-oo-ds-candidate:fast26-20261203.1 ../fast26-context
+```
+
+`parent-zh.json` 位于父镜像的 `/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/locale/zh.json`。脚本核对其 SHA-256。上一版本最终层的构建请检出旧标签。父层对应源码的已知缺件见下方，沿用上一次登记的补件安排。
+
+## 上一版本 2026-12-02.4 的构建记录
+
 
 小O 基于 ONLYOFFICE Document Server 社区版 9.4.0-129 的编辑器修改。包含 Word 精简菜单与原生单行按钮条、编辑器入口、页面设置、剪贴板和 SDK 补丁。此版本为对应源码复核候选。最终层的全部构建输入已经恢复，独立重建完整父镜像仍缺下文所列材料。
 

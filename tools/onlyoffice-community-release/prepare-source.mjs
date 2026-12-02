@@ -24,6 +24,14 @@ for(const name of ['web-page-scope','web-clipboard-permissions']){
  if(!matches('afterSha256'))throw Error(name+' source patch checksum mismatch');
 }
 const app=path.join(root,'apps/documenteditor/main');
+const chineseLocale=path.join(app,'locale/zh.json');
+const localeBefore='e5d6fb2f580d80ac47adf0e3019e1e7ec12058b3f6e8ddc25cf2d582589cc685';
+const localeAfter='2b26c6b685ae5690479f38bde60b6d0f20caa13be847d631f0431b6957f32d34';
+if(sha(chineseLocale)===localeBefore){
+  execFileSync('patch',['--batch','--fuzz=0','-p2','-i',path.join(uiRoot,'fast26-locale.patch')],{cwd:root,stdio:'inherit'});
+}
+if(sha(chineseLocale)!==localeAfter)throw Error('Unexpected simplified Chinese locale');
+
 fs.mkdirSync(path.join(app,'xiaoo'),{recursive:true});
 // Native UI calls stay in the editor realm. Cross-frame test commands stay local-only.
 let runtime=fs.readFileSync(path.join(lab,'runtime.js'),'utf8');
