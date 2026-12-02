@@ -9,7 +9,7 @@
 ```sh
 git archive --format=tar 2026-12-03.2 | gzip -n -9 > ../oo-2026-12-03.2.tar.gz
 python3 build/prepare-fast26.py ../parent-zh.json ../fast26-context ../oo-2026-12-03.2.tar.gz
-DOCKER_BUILDKIT=0 docker build --pull=false --network=none -t xiaoo-oo-ds-candidate:fast26-20261203.1 ../fast26-context
+DOCKER_BUILDKIT=0 docker build --pull=false --network=none -t xiaoo-oo-ds-candidate:fast26-20261203.2 ../fast26-context
 ```
 
 `parent-zh.json` 位于父镜像的 `/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/locale/zh.json`。脚本核对其 SHA-256。上一版本最终层的构建请检出旧标签。父层对应源码的已知缺件见下方，沿用上一次登记的补件安排。
