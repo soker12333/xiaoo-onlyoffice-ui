@@ -241,3 +241,8 @@ body.xiaoo-compact-editor #slot-chk-rightmenu {display:none!important}
 .xiaoo-object-settings>header {display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui;height:44px;border-bottom:1px solid #eee}
 .xiaoo-object-settings>header button {background:none;border:0;color:inherit}
 .xiaoo-object-settings .settings-panel {position:static!important;display:block!important;height:auto!important;width:100%!important}
+.xiaoo-editor-toolbar .btn-slot:has(>.combo-styles) {height:24px!important;align-self:center}
+.xiaoo-editor-toolbar .combo-styles,.xiaoo-editor-toolbar .combo-styles .button,
+.xiaoo-editor-toolbar .combo-styles .button>.btn-group,.xiaoo-editor-toolbar .combo-styles .button button {height:24px!important}
+.xiaoo-editor-toolbar .caret {position:static!important;transform:none!important;margin:0!important;vertical-align:middle!important}
+.xiaoo-editor-toolbar .combo-styles {align-self:center!important;margin-block:0!important;float:none!important}
