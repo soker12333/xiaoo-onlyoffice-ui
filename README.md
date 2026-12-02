@@ -34,3 +34,9 @@ node ops/onlyoffice/single-row-toolbar/build.mjs --source /path/to/word/app.css 
 在独立的新检出中，运行 `bash build/compile-components.sh` 下载固定归档、应用补丁并调用前端和 Word SDK 的构建入口。原构建使用 Node 24.18.0、npm 11.16.0 和 Python 3.12.3。Run this component build in a fresh checkout with network access for the upstream archives and npm dependencies. The original build also used a prepared cache of image tools.
 
 完整父层还需核齐中文字体别名块、自定义 static-gzip 脚本及生成 Word 缓存的 AllFonts 输入，并复核上游依赖许可与可取得性。原始 Word 样式按上游来源另行取得。当前版本不能独立从社区底座重建整镜像。For the full parent chain, the exact CJK alias block, custom static-gzip script and AllFonts cache-generation input remain outstanding. The base and intermediate Dockerfiles document the inherited layers. Upstream dependencies and redistribution terms still require review before using this candidate as the public source offer.
+
+## 补件计划 / Pending items
+
+以下三项底层构建材料正在整理，将于 2026-12-09 前补入本仓库：中文字体别名块、static-gzip 启动脚本、Word 缓存所用 AllFonts 输入（或等价生成配方）。补齐前，本仓库已包含我们对 ONLYOFFICE 的全部界面与 SDK 修改及最终层构建文件。如需获取上述材料，可在本仓库提交 Issue。
+
+Three base-layer build inputs (Chinese font alias block, static-gzip start script, AllFonts inputs for the Word cache or an equivalent recipe) are being prepared and will be added before 2026-12-09. All of our UI and SDK modifications and the final-layer build files are already included. Please open an issue to request them in the meantime.
