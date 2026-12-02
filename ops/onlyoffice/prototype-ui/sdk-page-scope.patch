@@ -1,0 +1,296 @@
+--- a/word/Editor/Document.js
++++ b/word/Editor/Document.js
+@@ -3126,6 +3126,13 @@
+ 
+ 	this.HdrFtrRecalc.PageCount = -1;
+ 
++	// A generated parity page has no content to recalculate.
++	if (this.Pages[StartPage] && this.Pages[StartPage].SectionParityBlank)
++	{
++		StartPage--;
++		StartIndex = this.Pages[StartPage].Pos;
++	}
++
+     // Очищаем данные пересчета
+     this.RecalcInfo.Reset();
+ 	
+@@ -3519,11 +3526,18 @@
+                 this.Pages[PageIndex] = OldPage;
+                 this.DrawingDocument.OnRecalculatePage(PageIndex, this.Pages[PageIndex]);
+ 
+-                this.FullRecalc.PageIndex         = PageIndex + 1;
++				let nextPage = PageIndex + 1;
++				if (this.Pages[nextPage].SectionParityBlank)
++				{
++					this.DrawingDocument.OnRecalculatePage(nextPage, this.Pages[nextPage]);
++					nextPage++;
++				}
++
++                this.FullRecalc.PageIndex         = nextPage;
+                 this.FullRecalc.Start             = true;
+-                this.FullRecalc.StartIndex        = this.Pages[PageIndex + 1].Pos;
+-				this.FullRecalc.ResetStartElement = this.private_RecalculateIsResetStartElement(PageIndex + 1, this.Pages[PageIndex + 1].Pos);
+-				this.FullRecalc.SectPr            = this.Pages[PageIndex + 1].GetSectPr();
++                this.FullRecalc.StartIndex        = this.Pages[nextPage].Pos;
++				this.FullRecalc.ResetStartElement = this.private_RecalculateIsResetStartElement(nextPage, this.Pages[nextPage].Pos);
++				this.FullRecalc.SectPr            = this.Pages[nextPage].GetSectPr();
+ 				this.FullRecalc.Continue          = true;
+                 return;
+             }
+@@ -3623,6 +3637,7 @@
+ 	var _bResetStartElement = false;
+ 	let _bResetSectionStart = false;
+ 	var _bEndnotesContinue  = false;
++	let sectionParityBlank = null;
+ 	let _sectPr             = SectPr;
+ 
+     var Count = this.Content.length;
+@@ -4223,6 +4238,14 @@
+ 				_sectPr             = nextSectPr;
+ 				
+ 				this.Pages[PageIndex].NextPageNewSection = true;
++				let breakType = nextSectPr.Get_Type();
++				if (c_oAscSectionBreakType.OddPage === breakType || c_oAscSectionBreakType.EvenPage === breakType)
++				{
++					let nextPageNumber = this.Get_SectionPageNumInfo2(PageIndex).CurPage + 1;
++					let requiredParity = c_oAscSectionBreakType.OddPage === breakType ? 1 : 0;
++					if (nextPageNumber % 2 !== requiredParity)
++						sectionParityBlank = curSectPr;
++				}
+ 				break;
+ 			}
+ 		}
+@@ -4257,6 +4280,12 @@
+     {
+         this.DrawingDocument.OnRecalculatePage(PageIndex, this.Pages[PageIndex]);
+     }
++
++	if (sectionParityBlank)
++	{
++		this.private_RecalculateSectionParityBlank(_PageIndex, _StartIndex, sectionParityBlank);
++		_PageIndex++;
++	}
+ 
+     if (Index >= Count)
+     {
+@@ -4331,6 +4360,44 @@
+ 	// Обновление треков может вызывать пересчет, обязательно в самом конце вызываем, чтобы все параметры FullRecalc были высталены актуально
+ 	if (this.NeedUpdateTracksOnRecalc)
+ 		this.private_UpdateTracks(this.NeedUpdateTracksParams.Selection, this.NeedUpdateTracksParams.EmptySelection);
++};
++// XiaoO modification: count the sheet implied by an odd/even section break
++// in layout and print without inserting a paragraph or changing the DOCX.
++CDocument.prototype.private_RecalculateSectionParityBlank = function(pageIndex, nextContentIndex, sectPr)
++{
++	let page = new AscWord.DocumentPage();
++	page.SectionParityBlank = true;
++	page.SectPr = sectPr;
++	page.Pos = nextContentIndex;
++	page.EndPos = nextContentIndex - 1;
++	page.NextPageNewSection = true;
++	page.Width = sectPr.PageSize.W;
++	page.Height = sectPr.PageSize.H;
++	page.Margins = sectPr.GetContentFrame(pageIndex);
++	let section = new AscWord.DocumentPageSection();
++	section.Init(pageIndex, sectPr, this.Layout.GetSectionIndex(sectPr));
++	section.Pos = page.Pos;
++	section.EndPos = page.EndPos;
++	for (let column of section.Columns)
++	{
++		column.Pos = page.Pos;
++		column.EndPos = page.EndPos;
++		column.Empty = true;
++	}
++	page.Sections[0] = section;
++	this.Pages[pageIndex] = page;
++	this.Pages.length = pageIndex + 1;
++	delete this.HdrFtr.Pages[pageIndex];
++	this.Footnotes.Reset(pageIndex, sectPr);
++	this.Endnotes.Reset(pageIndex, 0, 0);
++	for (let column = 0; column < section.Columns.length; column++)
++	{
++		this.Footnotes.ContinueElementsFromPreviousColumn(pageIndex, column, section.Y, section.YLimit);
++		this.private_RecalculateShiftFootnotes(pageIndex, column, section.Y, sectPr);
++	}
++	this.DrawingObjects.createGraphicPage(pageIndex);
++	this.DrawingObjects.resetDrawingArrays(pageIndex, this);
++	this.DrawingDocument.OnRecalculatePage(pageIndex, page);
+ };
+ CDocument.prototype.IsContinueRecalculateOnTimer = function()
+ {
+@@ -5340,6 +5407,12 @@
+     //--------------------------------------------------------------------------------------------------------------
+ 
+     this.Comments.Reset_Drawing(nPageIndex);
++	if (this.Pages[nPageIndex].SectionParityBlank)
++	{
++		// A footnote which runs past the section boundary can occupy this sheet.
++		this.Footnotes.Draw(nPageIndex, pGraphics);
++		return;
++	}
+ 
+     // Определим секцию
+     var SectPr = this.Pages[nPageIndex].GetFirstSectPr();
+@@ -10329,8 +10402,11 @@
+ };
+ CDocument.prototype.OnMouseDown = function(e, X, Y, PageIndex)
+ {
+-	if (PageIndex < 0)
++	if (PageIndex < 0 || (this.Pages[PageIndex] && this.Pages[PageIndex].SectionParityBlank
++		&& !this.Footnotes.CheckHitInFootnote(X, Y, PageIndex)))
++	{
+ 		return;
++	}
+ 	
+ 	if (true === AscCommon.CollaborativeEditing.Get_GlobalLockSelection())
+ 		return;
+@@ -10564,8 +10640,13 @@
+ };
+ CDocument.prototype.OnMouseUp = function(e, X, Y, PageIndex)
+ {
+-	if (PageIndex < 0)
++	if (PageIndex < 0 || (this.Pages[PageIndex] && this.Pages[PageIndex].SectionParityBlank
++		&& !this.Footnotes.CheckHitInFootnote(X, Y, PageIndex)))
++	{
++		if (this.Selection.Start)
++			this.StopSelection();
+ 		return;
++	}
+ 	
+ 	if (true === AscCommon.CollaborativeEditing.Get_GlobalLockSelection())
+ 		return;
+@@ -10744,8 +10825,11 @@
+ };
+ CDocument.prototype.OnMouseMove = function(e, X, Y, PageIndex)
+ {
+-	if (PageIndex < 0)
++	if (PageIndex < 0 || (this.Pages[PageIndex] && this.Pages[PageIndex].SectionParityBlank
++		&& !this.Footnotes.CheckHitInFootnote(X, Y, PageIndex)))
++	{
+ 		return;
++	}
+ 	
+ 	if (true === AscCommon.CollaborativeEditing.Get_GlobalLockSelection())
+ 		return;
+@@ -16978,13 +17062,53 @@
+ {
+ 	return this;
+ };
+-CDocument.prototype.Set_SectionProps = function(Props)
+-{
+-	let SectPr = this.GetCurrentSectPr();
+-	if (SectPr && false === this.Document_Is_SelectionLocked(AscCommon.changestype_Document_SectPr))
+-	{
+-		this.StartAction(AscDFH.historydescription_Document_SetSectionProps);
+-
++// XiaoO modification: apply page settings through the native section model and history.
++CDocument.prototype.CanApplySectionPropsForward = function()
++{
++	if (docpostype_Content !== this.GetDocPosType() || this.IsSelectionUse())
++		return false;
++
++	let paragraph = this.GetCurrentParagraph();
++	return !!paragraph && paragraph.GetTopDocumentContent() === this;
++};
++CDocument.prototype.Set_SectionProps = function(Props, scope)
++{
++	let current = this.GetCurrentSectPr();
++	if (!current)
++		return false;
++
++	let firstIndex = this.SectionsInfo.Find(current);
++	let forward = scope === "forward";
++	if (firstIndex < 0 || (forward && !this.CanApplySectionPropsForward()))
++		return false;
++
++	// These options belong to the document, so applying to later sections cannot change them.
++	if (forward && ((undefined !== Props.get_GutterAtTop() && Props.get_GutterAtTop() !== this.IsGutterAtTop())
++		|| (undefined !== Props.get_MirrorMargins() && Props.get_MirrorMargins() !== this.IsMirrorMargins())))
++		return false;
++
++	let paragraph = forward ? this.GetCurrentParagraph() : null;
++	let split = forward && (paragraph !== this.SectionsInfo.GetFirstParagraph(firstIndex) || !paragraph.IsCursorAtBegin());
++	let additionalLock = split ? {
++		Type : AscCommon.changestype_2_AdditionalTypes,
++		Types : [AscCommon.changestype_Paragraph_Content]
++	} : null;
++	if (this.Document_Is_SelectionLocked(AscCommon.changestype_Document_SectPr, additionalLock))
++		return false;
++
++	this.StartAction(AscDFH.historydescription_Document_SetSectionProps);
++
++	if (split && !this.AddSectionBreak(c_oAscSectionBreakType.NextPage))
++	{
++		this.FinalizeAction();
++		return false;
++	}
++
++	let first = scope === "document" ? 0 : firstIndex + (split ? 1 : 0);
++	let last = scope === "document" || forward ? this.SectionsInfo.GetSectionsCount() : first + 1;
++	for (let index = first; index < last; ++index)
++	{
++		let SectPr = this.SectionsInfo.GetSectPrByIndex(index);
+ 		if (undefined !== Props.get_W() || undefined !== Props.get_H())
+ 		{
+ 			var PageW = undefined !== Props.get_W() ? Props.get_W() : SectPr.GetPageWidth();
+@@ -17014,21 +17138,22 @@
+ 		if (undefined !== Props.get_GutterRTL())
+ 			SectPr.SetGutterRTL(Props.get_GutterRTL());
+ 
+-		if (undefined !== Props.get_GutterAtTop())
+-			this.SetGutterAtTop(Props.get_GutterAtTop());
+-
+-		if (undefined !== Props.get_MirrorMargins())
+-			this.SetMirrorMargins(Props.get_MirrorMargins());
+-
+ 		if (undefined !== Props.get_Orientation())
+ 			SectPr.SetOrientation(Props.get_Orientation(), false);
+-
+-		this.Recalculate();
+-		this.UpdateSelection();
+-		this.UpdateInterface();
+-		this.UpdateRulers();
+-		this.FinalizeAction();
+-	}
++	}
++
++	if (!forward && undefined !== Props.get_GutterAtTop())
++		this.SetGutterAtTop(Props.get_GutterAtTop());
++
++	if (!forward && undefined !== Props.get_MirrorMargins())
++		this.SetMirrorMargins(Props.get_MirrorMargins());
++
++	this.Recalculate();
++	this.UpdateSelection();
++	this.UpdateInterface();
++	this.UpdateRulers();
++	this.FinalizeAction();
++	return true;
+ };
+ CDocument.prototype.Get_SectionProps = function()
+ {
+--- a/word/api.js
++++ b/word/api.js
+@@ -5241,6 +5241,22 @@
+ 	{
+ 		this.WordControl.m_oLogicDocument.Set_SectionProps(Props);
+ 	};
++
++	// XiaoO modification: scoped page settings for the compact editor.
++	asc_docs_api.prototype["asc_CanApplySectionPropsForward"] = function()
++	{
++		let document = this.private_GetLogicDocument();
++		return !!document && document.CanApplySectionPropsForward();
++	};
++	asc_docs_api.prototype["asc_SetScopedSectionProps"] = function(props, scope)
++	{
++		let document = this.private_GetLogicDocument();
++		if (!document || (scope !== "document" && scope !== "forward"))
++			return false;
++
++		return document.Set_SectionProps(props, scope);
++	};
++
+ 	asc_docs_api.prototype.asc_GetSectionProps       = function()
+ 	{
+ 		return this.WordControl.m_oLogicDocument.Get_SectionProps();

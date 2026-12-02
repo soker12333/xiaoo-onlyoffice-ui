@@ -1,0 +1,79 @@
+--- a/common/apiCommon.js
++++ b/common/apiCommon.js
+@@ -2929,6 +2929,9 @@
+ 			this.LineRule = (undefined != obj.LineRule) ? obj.LineRule : null;
+ 			this.Before = (undefined != obj.Before) ? obj.Before : null;
+ 			this.After = (undefined != obj.After) ? obj.After : null;
++			// XiaoO modified 2026-11-24: preserve native hundredths-of-line spacing.
++			this.BeforeLines = obj.BeforeLines;
++			this.AfterLines = obj.AfterLines;
+ 		}
+ 		else {
+ 			this.Line = undefined;
+@@ -2938,6 +2941,15 @@
+ 		}
+ 	}
+ 
++	// XiaoO modified 2026-11-24: expose native spacing units without duplicating layout.
++	asc_CParagraphSpacing.prototype.asc_getBeforeLines = function () { return this.BeforeLines; };
++	asc_CParagraphSpacing.prototype.asc_getAfterLines = function () { return this.AfterLines; };
++	asc_CParagraphSpacing.prototype.asc_putBeforeLines = function (v) {
++		this.BeforeLines = v; this.Before = undefined; this.BeforeAutoSpacing = false;
++	};
++	asc_CParagraphSpacing.prototype.asc_putAfterLines = function (v) {
++		this.AfterLines = v; this.After = undefined; this.AfterAutoSpacing = false;
++	};
+ 	asc_CParagraphSpacing.prototype.asc_getLine = function () {
+ 		return this.Line;
+ 	};
+@@ -8690,6 +8702,10 @@
+ 	prot["put_Line"] = prot["asc_putLine"] = prot.asc_putLine;
+ 	prot["get_LineRule"] = prot["asc_getLineRule"] = prot.asc_getLineRule;
+ 	prot["put_LineRule"] = prot["asc_putLineRule"] = prot.asc_putLineRule;
++	prot["get_BeforeLines"] = prot["asc_getBeforeLines"] = prot.asc_getBeforeLines;
++	prot["put_BeforeLines"] = prot["asc_putBeforeLines"] = prot.asc_putBeforeLines;
++	prot["get_AfterLines"] = prot["asc_getAfterLines"] = prot.asc_getAfterLines;
++	prot["put_AfterLines"] = prot["asc_putAfterLines"] = prot.asc_putAfterLines;
+ 	prot["get_Before"] = prot["asc_getBefore"] = prot.asc_getBefore;
+ 	prot["put_Before"] = prot["asc_putBefore"] = prot.asc_putBefore;
+ 	prot["get_After"] = prot["asc_getAfter"] = prot.asc_getAfter;
+--- a/word/Editor/Styles/para-spacing.js
++++ b/word/Editor/Styles/para-spacing.js
+@@ -318,11 +318,12 @@
+ 		else
+ 			this.Line = g_dKoef_twips_to_mm * val;
+ 	};
++	// XiaoO modified 2026-11-24: zero line spacing must override a prior physical distance.
+ 	ParaSpacing.prototype.CalculateBefore = function()
+ 	{
+ 		if (true === this.BeforeAutoSpacing)
+ 			return 14 * g_dKoef_pt_to_mm;
+-		else if (undefined !== this.BeforeLines && null !== this.BeforeLines && 0 !== this.BeforeLines)
++		else if (undefined !== this.BeforeLines && null !== this.BeforeLines)
+ 			return this.BeforeLines * 240 / 100 * g_dKoef_twips_to_mm;
+ 		
+ 		return this.Before;
+@@ -331,7 +332,7 @@
+ 	{
+ 		if (true === this.AfterAutoSpacing)
+ 			return 14 * g_dKoef_pt_to_mm;
+-		else if (undefined !== this.AfterLines && null !== this.AfterLines && 0 !== this.AfterLines)
++		else if (undefined !== this.AfterLines && null !== this.AfterLines)
+ 			return this.AfterLines * 240 / 100 * g_dKoef_twips_to_mm;
+ 		
+ 		return this.After;
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16776,6 +16776,12 @@
+ 
+ 		if (this.Spacing.LineRule === ParaPr.Spacing.LineRule)
+ 			Result_ParaPr.Spacing.LineRule = ParaPr.Spacing.LineRule;
++
++		// XiaoO modified 2026-11-24: retain matching line units across selected paragraphs.
++		if (this.Spacing.BeforeLines === ParaPr.Spacing.BeforeLines)
++			Result_ParaPr.Spacing.BeforeLines = ParaPr.Spacing.BeforeLines;
++		if (this.Spacing.AfterLines === ParaPr.Spacing.AfterLines)
++			Result_ParaPr.Spacing.AfterLines = ParaPr.Spacing.AfterLines;
+ 	}
+ 
+ 	if (undefined != this.Shd && undefined != ParaPr.Shd && true === this.Shd.Compare(ParaPr.Shd))

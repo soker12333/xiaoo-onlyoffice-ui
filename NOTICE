@@ -1,0 +1,9 @@
+ONLYOFFICE Document Server Community Edition 9.4.0-129
+Copyright (C) 2009–2026 Ascensio System SIA.
+XiaoO modified the editor interface, document layout, clipboard integration,
+font handling and packaging. UI release 2026-12-02.4, 2 December 2026.
+See LICENSE for GNU AGPLv3 and the upstream additional terms, including
+interactive legal notices, attribution and trademark conditions. Original
+notices remain applicable. Third-party components retain their own licenses.
+The upstream Word stylesheet comes from ONLYOFFICE web-apps. This repository
+supplies the XiaoO stylesheet addition and checksum-checked build procedure.

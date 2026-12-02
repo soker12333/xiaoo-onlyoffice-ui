@@ -1,0 +1,207 @@
+/* SPDX-License-Identifier: AGPL-3.0-only; XiaoO modified 2026-11-24, 2026-12-02. */
+/* 2026-12-02: prototype row ("☰ 菜单" + one row, Open Design 9476cd7b) for editing and read-only
+   sessions, in the single-row v2 palette: accent #24406B, hover #EFEFEF, selected #E5E8ED with a
+   thin accent ring, borders #E5E5E5.
+   2026-12-02.2 (real-editor findings): no band under the row, one-line 批注, visible pressed ring,
+   style box shows the current style name, font / size boxes borderless like the prototype.
+   2026-12-02.3: the size box reads a Chinese size name, or "10 磅" for sizes without one. */
+body.xiaoo-compact-editor{--toolbar-height-controls:52px!important;--toolbar-height-tabs:0px!important}
+.xiaoo-compact-editor #toolbar{height:auto!important;min-height:52px!important;overflow:visible!important}
+.xiaoo-compact-editor #toolbar>.toolbar[hidden]{display:none!important}
+.xiaoo-editor-legal-notice{max-width:36rem;margin:1.25rem auto 0;padding:0 1.25rem;text-align:center;line-height:1.5;overflow-wrap:anywhere}
+.xiaoo-editor-legal-notice h2{margin:0 0 .375rem;font-size:1rem;font-weight:600}
+.xiaoo-editor-legal-notice p{margin:0 0 .375rem}
+.xiaoo-editor-legal-notice a{display:inline-block;margin-inline:.375rem;text-decoration:underline}
+.xiaoo-editor-toolbar{height:52px;display:flex;flex-wrap:nowrap;align-items:center;gap:0;padding:0 12px;background:#fff;border-bottom:1px solid #E5E5E5;color:#3A4250;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow:visible}
+.xiaoo-editor-group{display:flex;align-items:center;gap:2px;flex:none;padding:0 7px;border-right:1px solid #E5E5E5;height:28px;margin:0}
+.xiaoo-editor-group:first-child{padding-left:0}.xiaoo-editor-group:last-child{border:0}.xiaoo-editor-end{margin-left:auto;border-right:0}
+.xiaoo-editor-action{border:0;background:transparent;color:inherit;padding:0 8px;border-radius:5px;font:inherit;white-space:nowrap;height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.xiaoo-editor-action:hover:not(:disabled){background:#EFEFEF}.xiaoo-editor-action:focus-visible{outline:2px solid #24406B;outline-offset:1px}.xiaoo-editor-action:is([aria-pressed=true],[aria-expanded=true]):not(.xiaoo-editor-collapse){background:#E5E8ED;color:#24406B;box-shadow:inset 0 0 0 1px rgba(36,64,107,.6)}
+.xiaoo-editor-toolbar .btn-toolbar{height:30px!important;min-width:28px;border:0!important;box-shadow:none!important}.xiaoo-editor-toolbar .fonts{width:124px!important}.xiaoo-editor-toolbar .input-group:not(.fonts){max-width:62px}
+.xiaoo-editor-toolbar .combo-styles,
+.xiaoo-native-shelf .combo-styles {
+  position: relative !important;
+  inset: auto !important;
+  width: 138px !important;
+  min-width: 138px !important;
+  height: 30px;
+}
+.xiaoo-editor-toolbar .combo-styles .view .dataview,
+.xiaoo-native-shelf .combo-styles .view .dataview {height: 30px;}
+.xiaoo-editor-toolbar .combo-styles .view .item,
+.xiaoo-native-shelf .combo-styles .view .item {height: 29px; align-items: center;}
+.xiaoo-editor-toolbar .combo-styles .view .style > div,
+.xiaoo-native-shelf .combo-styles .view .style > div {transform: scale(.82); transform-origin: left center;}
+.xiaoo-editor-toolbar .combo-styles :is(.button, .button > .btn-group, .button button),
+.xiaoo-native-shelf .combo-styles :is(.button, .button > .btn-group, .button button) {height: 30px;}
+/* Keep the editor menu above native onboarding tips (1002) and below dialogs. */
+.xiaoo-editor-menu{position:fixed;z-index:1003;display:flex;width:540px;max-width:calc(100vw - 16px);max-height:calc(100vh - 110px);background:white;color:#3A4250;border:1px solid #DDDFE4;border-radius:6px;box-shadow:0 6px 20px #0002;padding:6px;font-size:13px}.xiaoo-editor-menu[hidden]{display:none}
+.xiaoo-editor-menu-nav{display:flex;flex-direction:column;width:168px;flex:none;border-right:1px solid #E5E5E5;padding-right:6px;gap:0}.xiaoo-editor-menu-nav button{justify-content:flex-start;width:100%;height:38px;padding:0 12px}.xiaoo-editor-menu-nav button:hover:not(:disabled),.xiaoo-editor-menu-nav button[aria-pressed=true]{background:#F0F3F8;color:#24406B;box-shadow:none}.xiaoo-editor-fallback{margin-top:12px;font-size:12px}
+.xiaoo-editor-menu-body{flex:1;min-width:0;padding:6px 12px;overflow:auto}.xiaoo-editor-menu-body>.panel{display:flex!important;flex-wrap:wrap;width:100%!important;height:auto!important;position:static!important;gap:8px}
+.xiaoo-editor-menu-body .group{display:flex!important;flex-wrap:wrap;height:auto!important;gap:6px;max-width:100%}.xiaoo-editor-menu-body .elset{display:flex!important;flex-wrap:wrap;height:auto!important;margin:0!important;gap:4px}.xiaoo-editor-menu-body .separator{width:100%;height:1px!important;background:#E5E5E5;margin:6px 0}.xiaoo-editor-menu-body>div:not(.panel){display:flex;flex-direction:column;align-items:flex-start}
+@media(max-width:900px){.xiaoo-editor-toolbar{padding:0 6px}.xiaoo-editor-group{padding:0 6px}.xiaoo-editor-end{margin-left:0}}
+
+.xiaoo-editor-group[hidden]{display:none!important}
+
+/* The same native comment control remains responsible for permission and selection state. */
+/* 12-02.2: native .icon-top stacks icon over caption (flex-direction:column) – one line, icon only
+   like the prototype; the caption stays for screen readers. */
+.xiaoo-editor-toolbar button[id^="tlbtn-addcomment-"]{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:0;width:auto!important;min-width:32px!important;height:30px!important;padding:0 6px!important}
+.xiaoo-editor-toolbar button[id^="tlbtn-addcomment-"] .inner-box-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:20px;height:20px;margin:0;line-height:1}
+.xiaoo-editor-toolbar button[id^="tlbtn-addcomment-"] .inner-box-caption{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.xiaoo-editor-toolbar button[id^="tlbtn-addcomment-"] .icon{flex:none;transform:scale(.72);margin:-4px}
+
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .btn-toolbar.xiaoo-editor-outline {
+  display:inline-flex; align-items:center; gap:4px; width:auto; height:30px; padding:0 6px;
+}
+.xiaoo-editor-outline :is(.inner-box-icon,.inner-box-caption) {
+  display:inline-flex; align-items:center; width:auto; height:auto; margin:0;
+}
+.xiaoo-editor-outline .icon {transform:scale(.75); margin:-4px}
+.xiaoo-editor-outline .caption {font-size:13px; line-height:24px; white-space:nowrap}
+
+.xiaoo-review-accept-all{margin:0 0 8px;padding-inline:12px;background:#E8EEF7;color:#24406B;font-weight:600}
+.xiaoo-review-accept-all:hover:not(:disabled){background:#DCE0E7}
+.xiaoo-review-accept-all:disabled{background:#f4f5f7;color:#8b95a5;cursor:default}
+
+/* Compact triggers and the separate menu, context panels and formatting shelf. */
+.xiaoo-editor-action[hidden],
+.xiaoo-editor-menu[data-mode="root"] .xiaoo-editor-menu-body,
+.xiaoo-editor-menu[data-mode="tab"] .xiaoo-editor-menu-nav,
+.xiaoo-editor-menu[data-mode="shelf"] .xiaoo-editor-menu-nav {display:none}
+.xiaoo-editor-icon {display:inline-flex;flex:none;width:19px;height:19px;color:inherit}
+.xiaoo-editor-icon svg {width:100%;height:100%}
+.xiaoo-editor-action > .xiaoo-editor-icon:last-child:not(:first-child) {width:12px;height:12px;color:#6E6E73;margin-inline-start:-4px}
+.xiaoo-editor-action.xiaoo-icon-only {padding-inline:6px}
+.xiaoo-icon-only > span:not(.xiaoo-editor-icon) {display:none}
+.xiaoo-editor-action:disabled {opacity:.4;cursor:not-allowed}
+.xiaoo-editor-menu[data-mode="root"] {width:200px}
+.xiaoo-editor-menu[data-mode="root"] .xiaoo-editor-menu-nav {width:100%;border:0;padding:0}
+.xiaoo-editor-menu-nav .xiaoo-editor-action > .xiaoo-editor-icon:last-child {margin-inline-start:auto}
+.xiaoo-editor-menu[data-mode="tab"] {width:380px}
+.xiaoo-editor-menu[data-mode="shelf"] {width:max-content}
+.xiaoo-editor-menu[data-mode="shelf"] .xiaoo-editor-menu-body {flex:none;padding:4px;max-width:100%;overflow:visible}
+.xiaoo-editor-menu-body > .xiaoo-native-shelf {
+  display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px;
+}
+.xiaoo-native-shelf .btn-toolbar {margin:0;max-height:32px}
+.xiaoo-editor-menu[data-mode="tab"] .xiaoo-editor-menu-body {overflow:visible}
+.xiaoo-editor-menu-body > .xiaoo-editor-action:first-child {margin-bottom:6px}
+
+/* Style the native dimensions dialog while keeping its validation and action handler. */
+.xiaoo-compact-editor #window-insert-table {
+  width: min(360px, calc(100vw - 32px)) !important;
+  border-radius: 10px;
+}
+.xiaoo-compact-editor #window-insert-table .box {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+  gap:16px;
+}
+.xiaoo-compact-editor #window-insert-table .input-row {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  margin:0 !important;
+  width:auto;
+}
+.xiaoo-compact-editor #window-insert-table .input-row label {width:auto !important}
+.xiaoo-compact-editor #window-insert-table .input-row .float-right {float:none !important}
+
+.xiaoo-editor-dialog {width:min(420px, calc(100% - 24px)); max-height:calc(100% - 24px); border:1px solid #dfe3eb; border-radius:8px; padding:20px; background:#fff; color:#182336; font:14px system-ui,sans-serif}
+.xiaoo-editor-dialog::backdrop {background:#15223866}
+.xiaoo-editor-dialog h2 {font-size:18px; margin:0 0 16px}
+.xiaoo-crop-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.xiaoo-editor-dialog input {display:block; width:100%; margin-top:5px; padding:6px; border:1px solid #cbd4df; border-radius:4px}
+.xiaoo-editor-dialog canvas:not([hidden]) {display:block; max-width:100%; height:auto; margin:16px auto 0}
+.xiaoo-editor-dialog [role=status] {color:#ab2525; min-height:1.4em; margin:10px 0}
+.xiaoo-editor-dialog-buttons {display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+.xiaoo-editor-dialog-buttons button {border:1px solid #cbd4df; background:#fff; color:#23334c; border-radius:4px; padding:6px 10px; cursor:pointer}
+.xiaoo-editor-dialog-buttons button[type=submit] {color:white; background:#24406B; border-color:#24406B}
+.xiaoo-editor-dialog-buttons [data-reset] {margin-inline-end:auto}
+
+.xiaoo-link-tools {
+  position:fixed; z-index:900; display:flex; flex-wrap:wrap; gap:2px;
+  max-width:calc(100vw - 16px); padding:4px; border:1px solid #dfe3e8;
+  border-radius:8px; box-shadow:0 4px 18px #18243a18;
+  background:#fff; color:#344054; font:13px system-ui,'Microsoft YaHei',sans-serif;
+}
+.xiaoo-link-tools[hidden] {display:none}
+.xiaoo-link-tools .xiaoo-editor-action {height:30px; padding:5px 8px}
+.xiaoo-link-tools .xiaoo-icon-only > .xiaoo-editor-icon {width:16px; height:16px}
+
+.xiaoo-compact-editor #window-hyperlink {
+  width:min(420px, calc(100vw - 24px)) !important;
+  height:auto !important; max-height:calc(100vh - 24px); overflow:auto;
+  border:1px solid #dfe3eb; border-radius:8px; color:#182336; background:#fff;
+}
+.xiaoo-compact-editor #window-hyperlink > .header,
+.xiaoo-compact-editor #window-hyperlink > .body {position:relative; top:auto}
+.xiaoo-compact-editor #window-hyperlink > .header {
+  height:48px; padding:10px 18px; font-size:16px; font-weight:600;
+  text-align:start; background:#fff; border-bottom:1px solid #e9edf2;
+}
+.xiaoo-compact-editor #window-hyperlink .header > .tools {inset-inline-end:10px}
+.xiaoo-compact-editor #window-hyperlink > .body {padding:0}
+.xiaoo-compact-editor #window-hyperlink .box {height:auto !important; padding:14px 18px}
+.xiaoo-compact-editor #window-hyperlink .input-row {height:auto; min-height:24px}
+.xiaoo-compact-editor #window-hyperlink .input-row > label {font-size:13px; line-height:24px}
+.xiaoo-compact-editor #window-hyperlink .input-row input {
+  height:32px; border-radius:5px; font-size:13px;
+}
+.xiaoo-compact-editor #window-hyperlink .footer {
+  display:flex; flex-direction:row-reverse; justify-content:flex-start; gap:8px;
+  padding:10px 18px; border-top:1px solid #e9edf2;
+}
+.xiaoo-compact-editor #window-hyperlink .footer button {
+  height:32px; margin:0; border-radius:5px;
+}
+
+.xiaoo-notes-dialog {width:min(480px, calc(100% - 24px))}
+.xiaoo-notes-dialog select {
+  display:block; width:100%; margin-top:5px; padding:7px 30px 7px 8px;
+  border:1px solid #cbd4df; border-radius:5px; color:inherit; background:#fff;
+}
+.xiaoo-note-text {
+  margin-top:12px; padding:10px 12px; min-height:54px; max-height:180px; overflow:auto;
+  white-space:pre-wrap; overflow-wrap:anywhere; border-radius:5px; background:#f5f7fa;
+}
+.xiaoo-notes-dialog [data-note-action="delete"] {margin-inline-end:auto; color:#a12e2e}
+.xiaoo-notes-dialog button:disabled {color:#778398; opacity:.65; cursor:default}
+
+/* 2026-12-02 prototype row: main menu, collapse, read-only placeholders. */
+.xiaoo-editor-main-menu {padding-inline:8px 6px}
+.xiaoo-editor-toolbar .xiaoo-editor-group > .xiaoo-editor-action.xiaoo-icon-only {min-width:32px}
+.xiaoo-editor-fixed {padding-right:0}
+.xiaoo-editor-collapsed > .xiaoo-editor-group:not(.xiaoo-editor-keep) {display:none !important}
+.xiaoo-editor-collapsed > .xiaoo-editor-fixed {margin-left:auto}
+.xiaoo-editor-collapse > .xiaoo-editor-icon {transition:transform .15s}
+.xiaoo-editor-collapsed .xiaoo-editor-collapse > .xiaoo-editor-icon {transform:rotate(180deg)}
+/* Read-only: editing tools stay where the prototype shows them, disabled and inert. */
+.xiaoo-editor-field {justify-content:space-between;min-width:64px;padding-inline:8px 6px;font-size:12px}
+.xiaoo-editor-readonly .xiaoo-editor-group:nth-child(4) > .xiaoo-editor-field:first-child {min-width:72px}
+.xiaoo-editor-readonly .xiaoo-editor-group:nth-child(4) > .xiaoo-editor-field:nth-child(2) {min-width:104px}
+
+/* 12-02.2 pressed state (U5): the row strips native borders/shadows, so put the prototype ring back
+   on pressed toggles (加粗 etc.) – #E5E8ED with a thin accent ring; hover stays plain #EFEFEF. */
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .btn-toolbar:is(.active,:active):not(:disabled):not(.disabled){background-color:#E5E8ED!important;box-shadow:inset 0 0 0 1px rgba(36,64,107,.6)!important}
+/* 12-02.2 style box (U2): the native thumbnail strip is hidden; the current style name sits in its
+   place and opens the native gallery. */
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .combo-styles{width:92px!important;min-width:92px!important;border-radius:5px}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .combo-styles>.view{visibility:hidden}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .combo-styles .button button{border-color:transparent!important;background:transparent!important}
+.xiaoo-style-name{position:absolute;inset:0 26px 0 0;display:flex;align-items:center;padding:0 2px 0 8px;font-size:13px;color:#3A4250;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+:is(.xiaoo-editor-toolbar,.xiaoo-native-shelf) .combo-styles:not(.disabled):hover{background:#EFEFEF}
+.combo-styles.disabled .xiaoo-style-name{cursor:default}
+/* 12-02.2 font / size boxes: prototype "宋体 ⌄ / 小四 ⌄" is text without a frame. Still the native
+   inputs (typing a size works); a frame appears only on hover, focus or while the list is open. */
+.xiaoo-editor-toolbar .combobox>:is(.form-control,.btn){border-color:transparent!important;background-color:transparent!important;box-shadow:none!important}
+.xiaoo-editor-toolbar .combobox>.form-control{font-size:13px;color:#3A4250}
+.xiaoo-editor-toolbar .combobox:not(.disabled):hover>:is(.form-control,.btn){background-color:#EFEFEF!important}
+.xiaoo-editor-toolbar .combobox:is(.open,:focus-within)>:is(.form-control,.btn){border-color:rgba(36,64,107,.6)!important;background-color:#fff!important}
+/* 12-02.3 size box (U11): a size without a Chinese name reads "10 磅" (overlay, clicks pass through);
+   while typing, or with the list open, the native input text shows as before. */
+.xiaoo-size-points{display:none}
+.xiaoo-editor-toolbar .combobox.xiaoo-size-in-points:not(.open):not(:focus-within)>.xiaoo-size-points{position:absolute;inset:0 20px 0 0;z-index:3;display:flex;align-items:center;padding:0 0 0 6px;font-size:13px;color:#3A4250;white-space:nowrap;overflow:hidden;pointer-events:none}
+.xiaoo-editor-toolbar .combobox.xiaoo-size-in-points:not(.open):not(:focus-within)>.form-control{color:transparent!important}

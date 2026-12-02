@@ -1,0 +1,146 @@
+--- a/apps/documenteditor/main/app/view/PageMarginsDialog.js
++++ b/apps/documenteditor/main/app/view/PageMarginsDialog.js
+@@ -98,6 +98,9 @@
+                             '<label class="font-weight-bold">' + this.textMultiplePages + '</label>',
+                             '<div id="page-margins-cmb-multiple-pages"></div>',
+                         '</div>',
++                        this.options.scopedPageSettings ?
++                            '<div style="margin-top: 10px;"><label class="font-weight-bold">应用于</label>' +
++                            '<div id="page-margins-cmb-apply-scope"></div></div>' : '',
+                     '</div>',
+                 '</td>',
+                 '<td>',
+@@ -309,6 +312,25 @@
+             }, this));
+ 
+             this.window = this.getChild();
++            if (this.options.scopedPageSettings) {
++                // XiaoO modification: add the scope to the existing native margins dialog.
++                var scopes = [
++                    {value: 'section', displayValue: '本节'},
++                    {value: 'document', displayValue: '整篇文档'}
++                ];
++                if (this.api.asc_CanApplySectionPropsForward())
++                    scopes.push({value: 'forward', displayValue: '插入点之后'});
++
++                this.cmbApplyScope = new Common.UI.ComboBox({
++                    el: this.window.find('#page-margins-cmb-apply-scope'),
++                    width: 180,
++                    editable: false,
++                    data: scopes
++                });
++                this.cmbApplyScope.setValue('section');
++                this.cmbApplyScope.$el.find('input').attr('aria-label', '应用于');
++                this.cmbApplyScope.on('selected', _.bind(this.updateScopeControls, this));
++            }
+             this.window.find('.dlg-btn').on('click', _.bind(this.onBtnClick, this));
+ 
+             this.on('animate:after', _.bind(this.onAnimateAfter, this));
+@@ -317,7 +339,9 @@
+         },
+ 
+         getFocusedComponents: function() {
+-            return [this.spnTop, this.spnBottom, this.spnLeft, this.spnRight, this.spnGutter, this.cmbGutterPosition, this.cmbOrientation, this.cmbMultiplePages].concat(this.getFooterButtons());
++            var controls = [this.spnTop, this.spnBottom, this.spnLeft, this.spnRight, this.spnGutter, this.cmbGutterPosition, this.cmbOrientation, this.cmbMultiplePages];
++            if (this.cmbApplyScope) controls.push(this.cmbApplyScope);
++            return controls.concat(this.getFooterButtons());
+         },
+ 
+         getDefaultFocusableComponent: function () {
+@@ -346,7 +370,8 @@
+                         return;
+                     }
+                 }
+-                this.options.handler.call(this, this, state);
++                if (this.options.handler.call(this, this, state) === false)
++                    return;
+             }
+ 
+             this.close();
+@@ -388,7 +413,41 @@
+                     this.cmbGutterPosition.setValue(0);
+                 }
+                 this.cmbGutterPosition.setDisabled(mirrorMargins);
+-            }
++                if (this.cmbApplyScope) {
++                    this.documentPageSettings = [mirrorMargins ? 1 : 0, props.get_GutterAtTop() ? 1 : 0];
++                }
++            }
++        },
++
++        updateScopeControls: function() {
++            var forward = this.getApplyScope() === 'forward';
++            if (forward) {
++                if (!this.documentPageSettingsDraft) {
++                    this.documentPageSettingsDraft = [
++                        this.cmbMultiplePages.getValue(), this.cmbGutterPosition.getValue()
++                    ];
++                }
++            } else if (!this.documentPageSettingsDraft) {
++                return;
++            }
++
++            var settings = forward ? this.documentPageSettings : this.documentPageSettingsDraft;
++            var mirrored = settings[0] !== 0;
++            var gutterPosition = mirrored ? 0 : settings[1];
++            this.cmbMultiplePages.setValue(settings[0]);
++            this.cmbMultiplePages.setDisabled(forward);
++            this.cmbGutterPosition.setValue(gutterPosition);
++            this.cmbGutterPosition.setDisabled(forward || mirrored);
++            this.window.find('#margin-left-label').html(mirrored ? this.textInside : this.textLeft);
++            this.window.find('#margin-right-label').html(mirrored ? this.textOutside : this.textRight);
++            this.properties.put_MirrorMargins(mirrored);
++            this.properties.put_GutterAtTop(gutterPosition === 1);
++            this.api.SetDrawImagePreviewMargins('page-margins-preview', this.properties);
++            if (!forward) this.documentPageSettingsDraft = null;
++        },
++
++        getApplyScope: function() {
++            return this.cmbApplyScope ? this.cmbApplyScope.getValue() : 'section';
+         },
+ 
+         getSettings: function() {
+@@ -399,8 +458,10 @@
+             props.put_RightMargin(Common.Utils.Metric.fnRecalcToMM(this.spnRight.getNumberValue()));
+             props.put_Orientation(this.cmbOrientation.getValue());
+             props.put_Gutter(Common.Utils.Metric.fnRecalcToMM(this.spnGutter.getNumberValue()));
+-            props.put_GutterAtTop(this.cmbGutterPosition.getValue() ? true : false);
+-            props.put_MirrorMargins(this.cmbMultiplePages.getValue() ? true : false);
++            if (this.getApplyScope() !== 'forward') {
++                props.put_GutterAtTop(this.cmbGutterPosition.getValue() ? true : false);
++                props.put_MirrorMargins(this.cmbMultiplePages.getValue() ? true : false);
++            }
+             props.put_H(this.properties.get_H());
+             props.put_W(this.properties.get_W());
+             return props;
+--- a/apps/documenteditor/main/app/controller/Toolbar.js
++++ b/apps/documenteditor/main/app/controller/Toolbar.js
+@@ -2150,16 +2150,27 @@
+                         me = this;
+                     win = new DE.Views.PageMarginsDialog({
+                         api: me.api,
++                        scopedPageSettings: document.body.classList.contains('xiaoo-compact-editor') &&
++                            typeof me.api.asc_SetScopedSectionProps === 'function' &&
++                            typeof me.api.asc_CanApplySectionPropsForward === 'function',
+                         handler: function(dlg, result) {
+                             if (result == 'ok') {
+                                 props = dlg.getSettings();
++                                var scope = dlg.getApplyScope();
++                                if (scope !== 'section' && !me.api.asc_SetScopedSectionProps(props, scope)) {
++                                    Common.UI.warning({
++                                        title: '无法应用页面设置',
++                                        msg: '请确认文档可以编辑。使用「插入点之后」时，请先在正文放置光标。'
++                                    });
++                                    return false;
++                                }
+                                 Common.localStorage.setItem("de-pgmargins-top", props.get_TopMargin());
+                                 Common.localStorage.setItem("de-pgmargins-left", props.get_LeftMargin());
+                                 Common.localStorage.setItem("de-pgmargins-bottom", props.get_BottomMargin());
+                                 Common.localStorage.setItem("de-pgmargins-right", props.get_RightMargin());
+                                 Common.NotificationCenter.trigger('margins:update', props);
+ 
+-                                me.api.asc_SetSectionProps(props);
++                                if (scope === 'section') me.api.asc_SetSectionProps(props);
+                                 Common.NotificationCenter.trigger('edit:complete', me.toolbar);
+                             }
+                         }

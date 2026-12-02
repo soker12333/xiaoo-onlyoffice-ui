@@ -1,0 +1,13 @@
+--- a/apps/api/documents/api.js
++++ b/apps/api/documents/api.js
+@@ -1292 +1292,9 @@
+-        iframe.setAttribute("allow", "autoplay; camera; microphone; display-capture; clipboard-write;");
++        var allow = "autoplay; camera; microphone; display-capture; clipboard-write;";
++        var editorConfig = config.editorConfig;
++        // XiaoO modification: native paste needs this policy before the iframe loads.
++        if (editorConfig.mode === 'edit' && editorConfig.customization &&
++            editorConfig.customization.xiaooCompactUI && config.document &&
++            config.document.permissions && config.document.permissions.edit === true) {
++            allow += " clipboard-read 'src';";
++        }
++        iframe.setAttribute("allow", allow);

@@ -1,0 +1,20 @@
+{
+  "upstream": "75b53d504bfd81bfa35d59bb57dd9e56f7c9235d",
+  "files": [
+    {
+      "path": "common/apiCommon.js",
+      "beforeSha256": "7780dc4cff9376c2f1c0db8a10efd1c47ff0ecdc3b386fefe4a9d0664e5ecb25",
+      "afterSha256": "578ed2a07f1506439377e0e27cc0fbbc8d6ebd8de4606f34a34aeecdff5bd977"
+    },
+    {
+      "path": "word/Editor/Styles/para-spacing.js",
+      "beforeSha256": "d0baad35a3a2e8a8202e5e30a25e5c014e7a026e05ccac2bd13411e920f8f325",
+      "afterSha256": "f09d029dd1f946000fee5dc93a75cd5d291407aa0ed6c6c5f12416ac7d457a46"
+    },
+    {
+      "path": "word/Editor/Styles.js",
+      "beforeSha256": "50a91324c76726092ab77bba25a00bd4b3557945e8f586a5d9e95e4e00b13aa2",
+      "afterSha256": "92c218b3b42e92a07a3d28893b627e07bb2521519edf2ffd6cfd6a6c942c9a88"
+    }
+  ]
+}

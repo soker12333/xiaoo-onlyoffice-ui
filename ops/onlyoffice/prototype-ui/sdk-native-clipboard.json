@@ -1,0 +1,10 @@
+{
+  "upstream": "75b53d504bfd81bfa35d59bb57dd9e56f7c9235d",
+  "files": [
+    {
+      "path": "common/clipboard_base.js",
+      "beforeSha256": "75fa701dd8ca377b5d9bc65d4806fed84023849fa55ac41879e495ca5af1dbb7",
+      "afterSha256": "39514cc8283e2953ebe156658a306ea214a541bd08cbe4f07f0ac43ec1012352"
+    }
+  ]
+}

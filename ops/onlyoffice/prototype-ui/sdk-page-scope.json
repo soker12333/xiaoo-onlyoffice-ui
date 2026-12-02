@@ -1,0 +1,15 @@
+{
+  "upstream": "75b53d504bfd81bfa35d59bb57dd9e56f7c9235d",
+  "files": [
+    {
+      "path": "word/Editor/Document.js",
+      "beforeSha256": "75fe95b876d8e4aa9347b7967dc376ac46bd59f706f7c2f3f1df1635a119a305",
+      "afterSha256": "c59f967a575d74f0cdd4578a78b853b97afef24c349cdb45eadfb25f7107371f"
+    },
+    {
+      "path": "word/api.js",
+      "beforeSha256": "629dcf89c1650972ff01fd0d68284dcfa4cacd71589f93076df24576acade817",
+      "afterSha256": "aa6d3c332af270ebcba417a10efbad0743bfc6119a156a992e95d5aa6d15252c"
+    }
+  ]
+}

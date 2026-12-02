@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "upstreamTag": "v9.4.0.129",
+  "releaseReady": false,
+  "archives": [
+    {
+      "repository": "ONLYOFFICE/web-apps",
+      "commit": "1993a6d89731af0fcb5129ebf0ee380076fea5a9",
+      "file": "web-apps.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/web-apps/tar.gz/1993a6d89731af0fcb5129ebf0ee380076fea5a9",
+      "sha256": "c7742c79040c0b1bc60041ba9929f335f29cdea331d47821a098dceddd0238d9"
+    },
+    {
+      "repository": "ONLYOFFICE/sdkjs",
+      "commit": "75b53d504bfd81bfa35d59bb57dd9e56f7c9235d",
+      "file": "sdkjs.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/sdkjs/tar.gz/75b53d504bfd81bfa35d59bb57dd9e56f7c9235d",
+      "sha256": "859a52e5ebf404962942bf94b507713711c9c5caa7345bd9080a0a12144fb018"
+    },
+    {
+      "repository": "ONLYOFFICE/server",
+      "commit": "13142e41dfc9e1c337bbe76f0222d4b2ce7efbc8",
+      "file": "server.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/server/tar.gz/13142e41dfc9e1c337bbe76f0222d4b2ce7efbc8",
+      "sha256": "0730eed73353b8b99049f24cb07b6cf0ec14117061b3e00f59ca4cf99e46f7db",
+      "bytes": 463173,
+      "tagRefUrl": "https://api.github.com/repos/ONLYOFFICE/server/git/ref/tags/v9.4.0.129"
+    },
+    {
+      "repository": "ONLYOFFICE/build_tools",
+      "commit": "cf4cac0846d03e2e00a6fec5d1ecd4e9463086d5",
+      "file": "build_tools.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/build_tools/tar.gz/cf4cac0846d03e2e00a6fec5d1ecd4e9463086d5",
+      "sha256": "59df59d5d9758a57e979975e2061757fea041664c93823505e4ac0df0e3a0c60",
+      "bytes": 6726398,
+      "tagRefUrl": "https://api.github.com/repos/ONLYOFFICE/build_tools/git/ref/tags/v9.4.0.129"
+    },
+    {
+      "repository": "ONLYOFFICE/core",
+      "commit": "a016fc2868b9f99f59dd30aa2088e68bbe5104af",
+      "file": "core.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/core/tar.gz/a016fc2868b9f99f59dd30aa2088e68bbe5104af",
+      "sha256": "43a1ee107fea5448da778bc6819cc43b24a957a22fb72006415052f72f06cfe9",
+      "bytes": 220118036,
+      "tagRefUrl": "https://api.github.com/repos/ONLYOFFICE/core/git/ref/tags/v9.4.0.129"
+    },
+    {
+      "repository": "ONLYOFFICE/core-fonts",
+      "commit": "7030c6681fb5bbed560675cb42422f91df15d5c9",
+      "file": "core-fonts.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/core-fonts/tar.gz/7030c6681fb5bbed560675cb42422f91df15d5c9",
+      "sha256": "565da8cd1de1f7e8eaa40b4227e30d4909a4c3c99e84afff5df39315118e6e65",
+      "bytes": 95375055,
+      "documentServerTreeUrl": "https://api.github.com/repos/ONLYOFFICE/DocumentServer/git/trees/v9.4.0"
+    },
+    {
+      "repository": "ONLYOFFICE/dictionaries",
+      "commit": "d3223bbb777883db66ac3cd249f71c6ebdc992c7",
+      "file": "dictionaries.tar.gz",
+      "url": "https://codeload.github.com/ONLYOFFICE/dictionaries/tar.gz/d3223bbb777883db66ac3cd249f71c6ebdc992c7",
+      "sha256": "8f51803f9749e26a6501d2bc6b9f2e84c52877c3221872f25d471eaa9359c5e5",
+      "bytes": 57976329,
+      "documentServerTreeUrl": "https://api.github.com/repos/ONLYOFFICE/DocumentServer/git/trees/v9.4.0"
+    }
+  ],
+  "pending": [
+    "Verify pinned core/server/build_tools source against the shipped image, and obtain pinned submodule/downloaded dependencies",
+    "Native runtime libraries and complete third-party material inventory",
+    "Application integration source and complete reproducible deployment recipe",
+    "Public corresponding-source delivery and UI legal-information verification"
+  ]
+}

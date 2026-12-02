@@ -1,0 +1,15 @@
+{
+  "upstream": "1993a6d89731af0fcb5129ebf0ee380076fea5a9",
+  "files": [
+    {
+      "path": "apps/documenteditor/main/app/view/PageMarginsDialog.js",
+      "beforeSha256": "cd9e1ac4c77744fbdcf2c2ae8fe583cd9c5e54b6bd3b0c7a39af3c754a7a16cc",
+      "afterSha256": "a019625d68110117cb23ca78a8c73867b726997159d7ac09724839df88cdf305"
+    },
+    {
+      "path": "apps/documenteditor/main/app/controller/Toolbar.js",
+      "beforeSha256": "eb90fa62c449d599528356be5ea2de43048e7df740cfe07669564487548e940e",
+      "afterSha256": "7a3608cbf4098f738ef038033eb3a8a23da33bd72f80d10356eec270c47f5a01"
+    }
+  ]
+}

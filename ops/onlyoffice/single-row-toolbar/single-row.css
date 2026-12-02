@@ -1,0 +1,219 @@
+/* XiaoO: single-row Word toolbar, ONLYOFFICE 9.4 (profile word-single-row-v2).
+ * Presentation only. Native controls, tabs, menus, overflow, shortcuts and
+ * brand elements remain owned by ONLYOFFICE. compactToolbar must be false for
+ * edit AND read-only sessions (owner decision 2026-12-01: both modes show one
+ * row): in this version that option folds the whole button strip.
+ *
+ * Part A lays the native button strip out in one 44px row. It is scoped to
+ * body:not(.xiaoo-compact-editor) so the separate XiaoO compact toolbar
+ * (xiaoo/compact-ui.css, edit sessions only) keeps its own layout; when that
+ * toolbar falls back to the native one ("原生工具栏") the class is removed and
+ * this row layout applies again.
+ *
+ * Part B moves the default light theme (theme-white, what uiTheme
+ * "default-light" resolves to in 9.4) toward the XiaoO prototype palette
+ * (prototype-snapshot single-entry/modules/documents/editor.css: chrome
+ * #F8F8F8, strip #FFFFFF, borders #E5E5E5, canvas #E6E8E8, accent #24406B).
+ * Only theme variables, the open tab's weight and the pressed-button ring are
+ * changed; other themes chosen by the user (dark, classic, gray, night) are
+ * untouched. The variables are page-wide, so a session that uses the XiaoO
+ * compact toolbar (workbench panel only) also gets the prototype canvas, tab
+ * and dialog colours; that toolbar's own buttons keep compact-ui.css colours.
+ */
+
+/* ── Part A: one row of native controls ───────────────────────────── */
+body:not(.xiaoo-compact-editor) {
+  --toolbar-height-controls: 44px !important;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls {
+  display: flex;
+  align-items: center;
+  height: var(--toolbar-height-controls);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls > .panel.static {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls > .box-panels {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-panels > .panel.active {
+  display: inline-block;
+  width: max-content;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .panel {
+  height: 28px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .panel > .group {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  flex-shrink: 0;
+  height: 28px;
+  vertical-align: middle;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .panel > .group > .elset {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 28px;
+  margin-top: 0;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .panel > .group > .elset + .elset {
+  margin-left: 4px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .elset > .btn-slot {
+  flex: 0 0 auto;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls #slot-field-fontname,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls #slot-field-fontname .fonts {
+  width: 124px;
+  flex: 0 0 124px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls #slot-field-fontsize {
+  width: 54px;
+  flex: 0 0 54px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .panel > .separator.long {
+  height: 24px;
+  vertical-align: middle;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .btn-slot.x-huge,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .btn-group.x-huge,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .btn-toolbar.x-huge {
+  height: 28px;
+  min-height: 28px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .btn-toolbar.x-huge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .x-huge .inner-box-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-height: 26px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .x-huge .inner-box-icon > .icon {
+  transform: scale(.7);
+}
+/* Large-button captions stay in the accessibility tree (screen readers and the
+   native hint tooltip still name the button); they are only visually hidden. */
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .x-huge .inner-box-caption .caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box {
+  height: 28px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box[style*="display: block"] {
+  display: flex !important;
+  align-items: center;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .group {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .slot-btn-more {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .btn-toolbar {
+  min-width: 40px;
+  margin: 0;
+  padding: 0 8px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .btn-toolbar .inner-box-icon {
+  display: none;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .btn-toolbar .inner-box-caption {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .more-box .btn-toolbar .inner-box-caption .caption {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls #slot-field-styles .combo-styles > .view .dataview {
+  transform: translateY(-9px);
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls #slot-field-styles {
+  min-width: 151px;
+  max-width: 151px;
+  width: 151px !important;
+}
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .combo-styles,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .combo-styles > .view,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .combo-styles > .button,
+body:not(.xiaoo-compact-editor) #toolbar .box-controls .combo-styles > .button > .btn-group > button {
+  height: 28px !important;
+  min-height: 28px;
+}
+
+/* ── Part B: prototype palette for the default light theme ────────── */
+:root body.theme-white {
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --toolbar-header-document: #F8F8F8;
+  --background-toolbar: #FFFFFF;
+  --background-toolbar-tab: #FFFFFF;
+  --background-statusbar: #F8F8F8;
+  --background-accent-button: #24406B;
+  --background-primary-dialog-button: #24406B;
+  --highlight-primary-dialog-button-hover: #1C3356;
+  --highlight-primary-dialog-button-pressed: #152844;
+  /* Hover is neutral grey; pressed / switched-on (Bold, alignment…) is the
+     prototype's blue-tinted selected fill plus a ring (below), so the two read
+     differently. */
+  --highlight-button-hover: #EFEFEF;
+  --highlight-button-pressed: #E5E8ED;
+  --highlight-button-pressed-hover: #DCE0E7;
+  --highlight-header-button-hover: #EFEFEF;
+  --highlight-header-button-pressed: #E5E8ED;
+  --highlight-toolbar-tab-underline-document: #24406B;
+  --highlight-header-tab-underline-document: #24406B;
+  --border-toolbar: #E5E5E5;
+  --border-divider: #E5E5E5;
+  /* Inputs and dropdowns keep a clearly visible frame. */
+  --border-regular-control: #C9CED6;
+  --border-control-focus: #24406B;
+  --border-fill-input-focused: #24406B;
+  --border-preview-select: #24406B;
+  --border-button-pressed-focus: #24406B;
+  --canvas-background: #E6E8E8;
+}
+/* Tab captions are already 13px in 9.4 (base 12px + 1px), as in the prototype;
+   the open tab is semibold like the prototype's selected tab. */
+:root body.theme-white .toolbar .tabs li.active > a {
+  font-weight: 600;
+}
+/* Prototype pressed tool: selected fill + a thin accent ring. */
+:root body.theme-white #toolbar .btn-toolbar.active:not(.disabled) {
+  box-shadow: inset 0 0 0 1px rgba(36, 64, 107, .35);
+}

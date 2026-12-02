@@ -1,0 +1,10 @@
+{
+  "upstream": "1993a6d89731af0fcb5129ebf0ee380076fea5a9",
+  "files": [
+    {
+      "path": "apps/api/documents/api.js",
+      "beforeSha256": "0369b259361426056a8423195bdda2044cf266cb10a7c2a0f1c760603f03c471",
+      "afterSha256": "44651650669f690aafbe50cf300f7c890ad87b7fe9f8a8a02282a78980a72422"
+    }
+  ]
+}
