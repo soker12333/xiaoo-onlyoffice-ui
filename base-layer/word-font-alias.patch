@@ -1,0 +1,104 @@
+--- a/sdkjs/word/sdk-all.js
++++ b/sdkjs/word/sdk-all.js
+@@ -33638,6 +33638,85 @@
+ 		this.DefaultIndex = 0;
+ 
+ 		this.NameToInterface = {};
++		// XiaoO font policy: resolve legacy Chinese document font names to the
++		// managed open fonts before OnlyOffice loads a web font stream.
++		var fontNameAliases = {
++    "SimSun": "Source Han Serif CN",
++    "宋体": "Source Han Serif CN",
++    "NSimSun": "Source Han Serif CN",
++    "新宋体": "Source Han Serif CN",
++    "Songti SC": "Source Han Serif CN",
++    "STSong": "Source Han Serif CN",
++    "华文宋体": "Source Han Serif CN",
++    "Noto Serif CJK SC": "Source Han Serif CN",
++    "思源宋体": "Source Han Serif CN",
++    "SimHei": "Source Han Sans CN Medium",
++    "黑体": "Source Han Sans CN Medium",
++    "Microsoft YaHei": "Source Han Sans CN Medium",
++    "Microsoft YaHei UI": "Source Han Sans CN Medium",
++    "微软雅黑": "Source Han Sans CN Medium",
++    "DengXian": "Source Han Sans CN Medium",
++    "等线": "Source Han Sans CN Medium",
++    "PingFang SC": "Source Han Sans CN Medium",
++    "Heiti SC": "Source Han Sans CN Medium",
++    "STHeiti": "Source Han Sans CN Medium",
++    "华文黑体": "Source Han Sans CN Medium",
++    "Noto Sans CJK SC": "Source Han Sans CN Medium",
++    "HarmonyOS Sans SC": "Source Han Sans CN Medium",
++    "思源黑体": "Source Han Sans CN Medium",
++    "KaiTi": "AR PL UKai CN",
++    "楷体": "AR PL UKai CN",
++    "KaiTi_GB2312": "AR PL UKai CN",
++    "楷体_GB2312": "AR PL UKai CN",
++    "Kaiti SC": "AR PL UKai CN",
++    "STKaiti": "AR PL UKai CN",
++    "华文楷体": "AR PL UKai CN",
++    "霞鹜文楷": "LXGW WenKai GB",
++    "文鼎PL简中楷": "AR PL UKai CN",
++    "FangSong": "Zhuque Fangsong (technical preview)",
++    "仿宋": "Zhuque Fangsong (technical preview)",
++    "FangSong_GB2312": "Zhuque Fangsong (technical preview)",
++    "仿宋_GB2312": "Zhuque Fangsong (technical preview)",
++    "STFangsong": "Zhuque Fangsong (technical preview)",
++    "华文仿宋": "Zhuque Fangsong (technical preview)",
++    "Zhuque Fangsong": "Zhuque Fangsong (technical preview)",
++    "朱雀仿宋": "Zhuque Fangsong (technical preview)",
++    "Source Han Serif SC": "Source Han Serif CN",
++    "Source Han Sans CN": "Source Han Sans CN Medium",
++    "LXGW WenKai": "LXGW WenKai GB",
++    "Noto Serif CJK TC": "Source Han Serif CN",
++    "Noto Sans CJK TC": "Source Han Sans CN Medium",
++    "Noto Serif CJK HK": "Source Han Serif CN",
++    "Noto Sans CJK HK": "Source Han Sans CN Medium",
++    "Noto Serif CJK JP": "Source Han Serif CN",
++    "Noto Sans CJK JP": "Source Han Sans CN Medium",
++    "Noto Serif CJK KR": "Source Han Serif CN",
++    "Noto Sans CJK KR": "Source Han Sans CN Medium",
++    "WenQuanYi Zen Hei": "Source Han Sans CN Medium",
++    "WenQuanYi Zen Hei Mono": "Source Han Sans CN Medium",
++    "WenQuanYi Zen Hei Sharp": "Source Han Sans CN Medium",
++    "NanumBarunGothic": "Source Han Sans CN Medium",
++    "NanumGothic": "Source Han Sans CN Medium",
++    "NanumMyeongjo": "Source Han Serif CN",
++    "NanumSquare": "Source Han Sans CN Medium",
++    "NanumSquare Bold": "Source Han Sans CN Medium",
++    "Noto Sans KR": "Source Han Sans CN Medium",
++    "Noto Sans KR Black": "Source Han Sans CN Medium",
++    "Noto Sans KR Light": "Source Han Sans CN Medium",
++    "Noto Sans KR Medium": "Source Han Sans CN Medium",
++    "Noto Sans KR Thin": "Source Han Sans CN Medium",
++    "TakaoExGothic": "Source Han Sans CN Medium",
++    "TakaoGothic": "Source Han Sans CN Medium",
++    "TakaoPGothic": "Source Han Sans CN Medium",
++    "Noto Sans Mono CJK SC": "Source Han Sans CN Medium",
++    "Noto Sans Mono CJK TC": "Source Han Sans CN Medium",
++    "Noto Sans Mono CJK HK": "Source Han Sans CN Medium",
++    "Noto Sans Mono CJK JP": "Source Han Sans CN Medium",
++    "Noto Sans Mono CJK KR": "Source Han Sans CN Medium"
++};
++		this.ResolveFontName = function(name) {
++			return Object.prototype.hasOwnProperty.call(fontNameAliases, name) ? fontNameAliases[name] : name;
++		};
+ 
+ 		this.Init = function()
+ 		{
+@@ -33714,6 +33793,7 @@
+ 
+ 		this.GetFontFile = function(name, lStyle)
+ 		{
++			name = this.ResolveFontName(name);
+ 			if (lStyle === undefined)
+ 				lStyle = 0;
+ 
+@@ -33739,6 +33819,7 @@
+ 
+ 		this.GetFontFileWeb = function(name, lStyle)
+ 		{
++			name = this.ResolveFontName(name);
+ 			// don't consider style here. Otherwise font loading will be a problem,
+ 			if (undefined !== this.FontPickerMap[name])
+ 			{
